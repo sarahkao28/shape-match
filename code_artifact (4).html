@@ -1,0 +1,1950 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>形狀推推樂：生活物品大冒險</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* ==========================================================================
+       1. 全視窗鎖定與防誤觸設定（專為腦麻學生與 iPad 橫向操作設計）
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      position: fixed;
+      touch-action: none;
+      font-family: 'PingFang TC', 'Hiragino Maru Gothic ProN', 'Microsoft JhengHei', sans-serif;
+      background-color: #FFFBEB;
+      background-image:
+        radial-gradient(#FDE68A 2.5px, transparent 2.5px),
+        radial-gradient(#FED7AA 2px, transparent 2px);
+      background-size: 40px 40px;
+      background-position: 0 0, 20px 20px;
+      color: #1E293B;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==========================================================================
+       2. 日式繪本風高對比按鈕與卡片元件
+       ========================================================================== */
+    .storybook-btn {
+      border: 4px solid #1E293B;
+      border-radius: 20px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #1E293B;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .storybook-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #1E293B;
+    }
+
+    /* 頂部標題列 */
+    #top-header {
+      flex: 0 0 auto;
+      min-height: 70px;
+      background: #FFFFFF;
+      border-bottom: 5px solid #1E293B;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 20;
+    }
+
+    .title-badge {
+      background: #FEF3C7;
+      border: 4px solid #1E293B;
+      border-radius: 16px;
+      padding: 4px 14px;
+      font-size: clamp(1.05rem, 2vw, 1.35rem);
+      font-weight: 900;
+      color: #1E293B;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .round-pill {
+      background: #F59E0B;
+      color: #FFFFFF;
+      border: 2.5px solid #1E293B;
+      border-radius: 12px;
+      padding: 1px 10px;
+      font-size: 0.9em;
+    }
+
+    /* 中央語音指令橫幅 */
+    #instruction-banner {
+      background: #FFFBEB;
+      border: 4px solid #1E293B;
+      border-radius: 20px;
+      padding: 5px 16px;
+      font-size: clamp(1.05rem, 2.2vw, 1.5rem);
+      font-weight: 900;
+      color: #1E293B;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 0 #1E293B;
+    }
+
+    .shape-word-pill {
+      padding: 2px 14px;
+      border-radius: 12px;
+      border: 3px solid #1E293B;
+      color: #FFFFFF;
+      letter-spacing: 1px;
+    }
+    .bg-shape-circle { background-color: #EF4444; }
+    .bg-shape-square { background-color: #3B82F6; }
+    .bg-shape-triangle { background-color: #10B981; }
+
+    /* ==========================================================================
+       3. 中央雙區互動主舞台（左側起點 ＋ 右側生活物品）
+       ========================================================================== */
+    #main-arena {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 14px;
+      position: relative;
+    }
+
+    /* 左側起點區 */
+    #start-zone {
+      flex: 0 0 27%;
+      min-width: 200px;
+      max-width: 280px;
+      background: #FEF3C7;
+      border: 5px solid #1E293B;
+      border-radius: 28px;
+      box-shadow: 0 7px 0 #1E293B;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .zone-pill-title {
+      background: #1E293B;
+      color: #FEF3C7;
+      border-radius: 14px;
+      padding: 3px 18px;
+      font-size: clamp(1.05rem, 1.8vw, 1.3rem);
+      font-weight: 900;
+      letter-spacing: 3px;
+    }
+
+    #start-shape-stage {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      position: relative;
+    }
+
+    /* 超大純色幾何圖形（160px x 160px） */
+    #draggable-shape {
+      width: 160px;
+      height: 160px;
+      cursor: grab;
+      touch-action: none;
+      position: relative;
+      z-index: 15;
+      transition: transform 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.2s ease;
+    }
+
+    #draggable-shape:active {
+      cursor: grabbing;
+    }
+
+    @keyframes shapePopIn {
+      0% { transform: scale(0.35); opacity: 0; }
+      75% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .shape-pop-in {
+      animation: shapePopIn 0.38s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    .start-shape-name {
+      padding: 4px 22px;
+      border-radius: 999px;
+      border: 4px solid #1E293B;
+      font-size: clamp(1.3rem, 2.3vw, 1.65rem);
+      font-weight: 900;
+      color: #FFFFFF;
+      letter-spacing: 2px;
+      box-shadow: 0 4px 0 #1E293B;
+    }
+
+    .start-sub-hint {
+      font-size: clamp(0.92rem, 1.5vw, 1.1rem);
+      font-weight: 800;
+      color: #78350F;
+      background: #FDE68A;
+      border: 2.5px solid #D97706;
+      border-radius: 12px;
+      padding: 3px 12px;
+      text-align: center;
+    }
+
+    /* 拖曳時的浮動跟隨分身 */
+    #drag-follower {
+      position: fixed;
+      width: 160px;
+      height: 160px;
+      z-index: 80;
+      pointer-events: none;
+      display: none;
+      transform: translate(-50%, -50%) scale(1.08);
+      filter: drop-shadow(0 12px 14px rgba(30, 41, 59, 0.32));
+    }
+
+    /* 直接點擊卡片時的飛行動畫元件 */
+    .flying-shape-clone {
+      position: fixed;
+      z-index: 75;
+      pointer-events: none;
+      transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 10px 12px rgba(30, 41, 59, 0.28));
+    }
+
+    /* 中間方向引導箭頭 */
+    .center-arrow {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      font-weight: 900;
+      color: #F59E0B;
+      text-shadow: 2px 2px 0 #1E293B;
+      pointer-events: none;
+    }
+
+    /* 右側生活物品區 */
+    #target-zone {
+      flex: 1 1 auto;
+      min-width: 0;
+      background: #FFFFFF;
+      border: 5px solid #1E293B;
+      border-radius: 28px;
+      box-shadow: 0 7px 0 #1E293B;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .target-zone-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    #cards-grid {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    /* 生活物品大卡片 */
+    .object-card {
+      background: #FFFDF9;
+      border: 5px solid #1E293B;
+      border-radius: 24px;
+      box-shadow: 0 6px 0 #1E293B;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.16s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .object-card:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #1E293B;
+    }
+
+    /* 拖曳進入磁吸半徑時的高亮反應 */
+    .object-card.magnetic-snap {
+      transform: scale(1.04);
+      background-color: #FEF9C3;
+      border-color: #D97706;
+      box-shadow: 0 8px 0 #B45309, 0 0 0 6px rgba(251, 191, 36, 0.55);
+    }
+
+    /* 配對成功狀態 */
+    .object-card.is-matched {
+      background-color: #ECFDF5;
+      border-color: #059669;
+      box-shadow: 0 6px 0 #065F46;
+      cursor: default;
+    }
+
+    /* 溫和錯誤提示：讓正確卡片產生金綠色呼吸燈引導 */
+    @keyframes gentleGuidePulse {
+      0%, 100% {
+        border-color: #1E293B;
+        box-shadow: 0 6px 0 #1E293B;
+      }
+      50% {
+        border-color: #10B981;
+        background-color: #F0FDF4;
+        box-shadow: 0 6px 0 #047857, 0 0 22px 8px rgba(16, 185, 129, 0.5);
+      }
+    }
+
+    .object-card.gentle-hint {
+      animation: gentleGuidePulse 1.15s ease-in-out infinite;
+    }
+
+    /* 溫和左右輕晃（非懲罰性） */
+    @keyframes softWobble {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      50% { transform: translateX(7px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    .object-card.soft-wobble {
+      animation: softWobble 0.38s ease-in-out;
+    }
+
+    /* 插畫展示容器與發光虛線幾何形狀透視框 */
+    .illustration-box {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .illustration-box svg.item-art {
+      width: 82%;
+      height: 82%;
+      max-width: 175px;
+      max-height: 175px;
+      display: block;
+    }
+
+    .dashed-shape-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.6);
+      transition: opacity 0.35s ease, transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .dashed-shape-overlay.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .dashed-shape-overlay svg {
+      width: 88%;
+      height: 88%;
+      max-width: 185px;
+      max-height: 185px;
+      filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.9));
+    }
+
+    /* 右上角綠色勾勾完成徽章 */
+    .done-check-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #10B981;
+      border: 4px solid #1E293B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0.2);
+      transition: opacity 0.3s ease, transform 0.38s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 10;
+      box-shadow: 0 3px 0 #1E293B;
+    }
+
+    .done-check-badge.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .object-name-tag {
+      margin-top: 6px;
+      background: #F1F5F9;
+      border: 3px solid #1E293B;
+      border-radius: 14px;
+      padding: 3px 16px;
+      font-size: clamp(1.15rem, 2.1vw, 1.55rem);
+      font-weight: 900;
+      color: #0F172A;
+      letter-spacing: 1px;
+    }
+
+    /* ==========================================================================
+       4. 底部車車大車庫獎勵區
+       ========================================================================== */
+    #garage-footer {
+      flex: 0 0 auto;
+      height: 142px;
+      background: #334155;
+      border-top: 5px solid #1E293B;
+      padding: 6px 18px 10px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      box-shadow: inset 0 6px 10px rgba(0, 0, 0, 0.28);
+      z-index: 15;
+    }
+
+    /* 柏油路中央黃色虛線裝飾 */
+    #garage-footer::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 58%;
+      border-top: 3px dashed rgba(253, 224, 71, 0.22);
+      pointer-events: none;
+    }
+
+    .garage-bar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 2;
+    }
+
+    .garage-sign {
+      background: #FACC15;
+      color: #1E293B;
+      border: 3px solid #1E293B;
+      border-radius: 12px;
+      padding: 1px 14px;
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+
+    #garage-progress-label {
+      color: #FEF08A;
+      font-size: 1.05rem;
+      font-weight: 900;
+    }
+
+    #parking-stalls-container {
+      flex: 1;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 6px;
+      z-index: 2;
+    }
+
+    .parking-stall {
+      flex: 1;
+      max-width: 175px;
+      background: #1E293B;
+      border: 3.5px dashed #FACC15;
+      border-radius: 16px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 6px;
+      transition: all 0.35s ease;
+    }
+
+    .parking-stall.parked {
+      border-style: solid;
+      border-color: #FDE047;
+      background: radial-gradient(circle at center, #475569 0%, #1E293B 100%);
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.45);
+    }
+
+    .stall-number {
+      position: absolute;
+      top: 4px;
+      left: 8px;
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: #FACC15;
+      line-height: 1;
+    }
+
+    @keyframes vehicleDriveIn {
+      0% { transform: translateX(-55px) scale(0.4); opacity: 0; }
+      70% { transform: translateX(5px) scale(1.08); opacity: 1; }
+      100% { transform: translateX(0) scale(1); opacity: 1; }
+    }
+
+    .parked-vehicle-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: vehicleDriveIn 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    .parked-vehicle-wrap svg {
+      width: 68px;
+      height: 46px;
+      display: block;
+    }
+
+    .parked-vehicle-label {
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: #FEF08A;
+      margin-top: 1px;
+    }
+
+    /* ==========================================================================
+       5. 彈跳視窗（老師設定 & 全破慶祝）
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-panel {
+      background: #FFFFFF;
+      border: 6px solid #1E293B;
+      border-radius: 30px;
+      box-shadow: 0 12px 0 #1E293B;
+      width: 100%;
+      max-width: 680px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      touch-action: pan-y;
+      padding: 20px 24px;
+    }
+
+    .setting-option-btn {
+      border: 4px solid #1E293B;
+      border-radius: 16px;
+      padding: 10px 12px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      background: #F8FAFC;
+      color: #334155;
+      box-shadow: 0 4px 0 #1E293B;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .setting-option-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #1E293B;
+    }
+
+    .setting-option-btn.selected {
+      background: #3B82F6;
+      color: #FFFFFF;
+    }
+
+    /* 慶祝彩帶與星星粒子 */
+    .confetti-piece {
+      position: fixed;
+      width: 14px;
+      height: 14px;
+      border: 2px solid #1E293B;
+      border-radius: 4px;
+      z-index: 95;
+      pointer-events: none;
+      animation: confettiFall 2.4s ease-out forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105dvh) rotate(540deg); opacity: 0; }
+    }
+
+    /* 螢幕較矮時的緊湊適應 */
+    @media (max-height: 620px) {
+      #top-header { min-height: 56px; padding: 4px 12px; }
+      #main-arena { padding: 8px 12px; }
+      #draggable-shape { width: 120px; height: 120px; }
+      #drag-follower { width: 120px; height: 120px; }
+      #garage-footer { height: 112px; padding: 4px 12px 6px 12px; }
+      .parked-vehicle-wrap svg { width: 52px; height: 36px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. 頂部標題與語音指令列 -->
+  <header id="top-header">
+    <div class="title-badge">
+      <span>形狀推推樂：生活物品大冒險</span>
+      <span id="round-indicator" class="round-pill">第 1 / 3 關</span>
+    </div>
+
+    <div id="instruction-banner">
+      <span>把</span>
+      <span id="banner-shape-pill" class="shape-word-pill bg-shape-circle">圓形</span>
+      <span>推到一樣形狀的東西上！</span>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="btn-replay-voice" class="storybook-btn bg-emerald-400 text-slate-900 px-3.5 py-2 text-base sm:text-lg gap-1.5" onclick="replayPromptVoice()">
+        <span>🔊</span>
+        <span>再聽一次</span>
+      </button>
+
+      <button id="btn-teacher-settings" class="storybook-btn bg-slate-100 text-slate-900 px-3.5 py-2 text-base sm:text-lg gap-1.5" onclick="openSettingsModal()">
+        <span>⚙️</span>
+        <span>老師設定</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 2. 中央雙區互動主舞台 -->
+  <main id="main-arena">
+    <!-- 左側起點區：超大純色高對比幾何圖形 -->
+    <section id="start-zone" aria-label="起點區">
+      <div class="zone-pill-title">起點</div>
+
+      <div id="start-shape-stage">
+        <div id="draggable-shape" role="button" aria-label="可推拉的幾何圖形"></div>
+        <div id="start-shape-label" class="start-shape-name bg-shape-circle">圓形</div>
+      </div>
+
+      <div id="start-sub-hint" class="start-sub-hint">推過去，或直接點右邊卡片！</div>
+    </section>
+
+    <!-- 中間方向箭頭 -->
+    <div class="center-arrow" aria-hidden="true">➔</div>
+
+    <!-- 右側目標區：生活物品大卡片 -->
+    <section id="target-zone" aria-label="生活物品區">
+      <div class="target-zone-header">
+        <div class="zone-pill-title">生活物品</div>
+        <div id="remaining-badge" class="text-sm sm:text-base font-black text-amber-800 bg-amber-100 border-2 border-amber-400 rounded-xl px-3 py-0.5">
+          還要找 3 個
+        </div>
+      </div>
+
+      <div id="cards-grid" class="cols-3"></div>
+    </section>
+  </main>
+
+  <!-- 3. 底部車車大車庫獎勵區 -->
+  <footer id="garage-footer">
+    <div class="garage-bar-top">
+      <div class="garage-sign">車車大車庫</div>
+      <div id="garage-progress-label">已收集：0 / 3 台車</div>
+    </div>
+    <div id="parking-stalls-container"></div>
+  </footer>
+
+  <!-- 拖曳時的浮動跟隨分身 -->
+  <div id="drag-follower"></div>
+
+  <!-- 4. 全破慶祝視窗 -->
+  <div id="celebration-modal" class="modal-backdrop">
+    <div class="modal-panel flex flex-col items-center text-center gap-5 bg-amber-50">
+      <h2 class="text-3xl sm:text-4xl font-black text-orange-600 tracking-wide">
+        太棒了！車車大車庫集滿啦！
+      </h2>
+      <div id="celebration-vehicles-list" class="w-full bg-slate-700 border-4 border-slate-900 rounded-2xl p-4 flex flex-wrap justify-center gap-3"></div>
+      <button class="storybook-btn bg-red-500 text-white text-2xl px-10 py-4 rounded-3xl" onclick="restartWholeGame()">
+        再玩一次
+      </button>
+    </div>
+  </div>
+
+  <!-- 5. 老師設定彈窗 -->
+  <div id="settings-modal" class="modal-backdrop">
+    <div class="modal-panel flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b-4 border-dashed border-slate-300 pb-2">
+        <h2 class="text-2xl font-black text-slate-900">⚙️ 老師設定</h2>
+        <button class="storybook-btn bg-slate-200 text-slate-800 px-3.5 py-1 text-base" onclick="closeSettingsModal()">✕ 關閉</button>
+      </div>
+
+      <!-- 練習模式 -->
+      <div class="flex flex-col gap-2">
+        <div class="font-black text-slate-800 text-lg">1. 練習模式</div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" id="group-practiceMode">
+          <button class="setting-option-btn selected flex items-center justify-center gap-2" data-val="single_circle" onclick="setTempSetting('practiceMode', 'single_circle')">
+            <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#EF4444" stroke="#1E293B" stroke-width="2.5"/></svg>
+            <span>專練：圓形</span>
+          </button>
+          <button class="setting-option-btn flex items-center justify-center gap-2" data-val="single_square" onclick="setTempSetting('practiceMode', 'single_square')">
+            <svg width="20" height="20" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="0" ry="0" fill="#3B82F6" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="miter"/></svg>
+            <span>專練：正方形</span>
+          </button>
+          <button class="setting-option-btn flex items-center justify-center gap-2" data-val="single_triangle" onclick="setTempSetting('practiceMode', 'single_triangle')">
+            <svg width="20" height="20" viewBox="0 0 24 24"><polygon points="12,2 22,21 2,21" fill="#10B981" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="miter"/></svg>
+            <span>專練：三角形</span>
+          </button>
+          <button class="setting-option-btn" data-val="match_2" onclick="setTempSetting('practiceMode', 'match_2')">二選一配對</button>
+          <button class="setting-option-btn" data-val="match_3" onclick="setTempSetting('practiceMode', 'match_3')">三選一綜合</button>
+        </div>
+      </div>
+
+      <!-- 車庫目標車車數量 -->
+      <div class="flex flex-col gap-2">
+        <div class="font-black text-slate-800 text-lg">2. 車車大車庫目標</div>
+        <div class="grid grid-cols-4 gap-2.5" id="group-garageGoal">
+          <button class="setting-option-btn selected" data-val="3" onclick="setTempSetting('garageGoal', 3)">3 輛</button>
+          <button class="setting-option-btn" data-val="4" onclick="setTempSetting('garageGoal', 4)">4 輛</button>
+          <button class="setting-option-btn" data-val="5" onclick="setTempSetting('garageGoal', 5)">5 輛</button>
+          <button class="setting-option-btn" data-val="6" onclick="setTempSetting('garageGoal', 6)">6 輛</button>
+        </div>
+      </div>
+
+      <!-- 語音朗讀與音效獨立開關 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="flex flex-col gap-2">
+          <div class="font-black text-slate-800 text-lg">3. 語音朗讀</div>
+          <div class="grid grid-cols-2 gap-2" id="group-voiceOn">
+            <button class="setting-option-btn selected" data-val="true" onclick="setTempSetting('voiceOn', true)">開啟</button>
+            <button class="setting-option-btn" data-val="false" onclick="setTempSetting('voiceOn', false)">關閉</button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <div class="font-black text-slate-800 text-lg">4. 音效</div>
+          <div class="grid grid-cols-2 gap-2" id="group-sfxOn">
+            <button class="setting-option-btn selected" data-val="true" onclick="setTempSetting('sfxOn', true)">開啟</button>
+            <button class="setting-option-btn" data-val="false" onclick="setTempSetting('sfxOn', false)">關閉</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t-4 border-dashed border-slate-300 flex flex-wrap items-center justify-between gap-3">
+        <button class="storybook-btn bg-amber-200 text-slate-900 text-lg px-5 py-3 rounded-2xl" onclick="restartFromSettings()">
+          🔄 重新開始
+        </button>
+        <button class="storybook-btn bg-emerald-400 text-slate-900 text-xl px-8 py-3 rounded-2xl flex-1 sm:flex-initial" onclick="applyTeacherSettings()">
+          ✅ 套用並開始
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       一、iPad Safari 防誤滑保護（僅允許設定視窗內部滾動）
+       ========================================================================== */
+    document.addEventListener('touchmove', function (e) {
+      if (!e.target.closest('.modal-panel')) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    /* ==========================================================================
+       二、Web Audio API 音效合成與 Web Speech API 國語語音引導
+       ========================================================================== */
+    let audioCtx = null;
+    let hasUnlockedAudio = false;
+
+    function unlockAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      hasUnlockedAudio = true;
+    }
+
+    // 首次觸控自動解鎖 iPad 音訊與播放當下指令
+    document.addEventListener('pointerdown', function onFirstGesture() {
+      if (!hasUnlockedAudio) {
+        unlockAudio();
+      }
+    }, { once: true });
+
+    function playTone(freq, type, duration, delay = 0, volume = 0.2) {
+      if (!config.sfxOn) return;
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const start = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(volume, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + duration);
+      } catch (err) {}
+    }
+
+    function playPopSound() {
+      playTone(440, 'sine', 0.12, 0, 0.16);
+      playTone(620, 'sine', 0.14, 0.05, 0.16);
+    }
+
+    function playMatchSuccessSound() {
+      playTone(523.25, 'triangle', 0.18, 0, 0.22);    // C5
+      playTone(659.25, 'triangle', 0.18, 0.09, 0.22); // E5
+      playTone(783.99, 'triangle', 0.28, 0.18, 0.24); // G5
+    }
+
+    function playGentleRetrySound() {
+      playTone(330, 'sine', 0.18, 0, 0.15);
+      playTone(293.66, 'sine', 0.22, 0.14, 0.15);
+    }
+
+    function playVehicleRewardSound() {
+      playTone(523.25, 'triangle', 0.16, 0, 0.22);
+      playTone(659.25, 'triangle', 0.16, 0.1, 0.22);
+      playTone(783.99, 'triangle', 0.16, 0.2, 0.22);
+      playTone(1046.5, 'triangle', 0.42, 0.3, 0.25);
+    }
+
+    let speechTimer = null;
+    let roundAdvanceTimer = null;
+
+    function clearSpeechTimers() {
+      if (speechTimer) {
+        clearTimeout(speechTimer);
+        speechTimer = null;
+      }
+      if (roundAdvanceTimer) {
+        clearTimeout(roundAdvanceTimer);
+        roundAdvanceTimer = null;
+      }
+    }
+
+    /**
+     * 播放繁體中文語音，並在播畢後執行回呼（含安全備援計時器避免卡住）
+     */
+    function speakZhTW(text, onFinished = null, extraDelayMs = 0) {
+      clearSpeechTimers();
+      let done = false;
+
+      const finishOnce = () => {
+        if (done) return;
+        done = true;
+        clearSpeechTimers();
+        if (typeof onFinished === 'function') {
+          if (extraDelayMs > 0) {
+            roundAdvanceTimer = setTimeout(onFinished, extraDelayMs);
+          } else {
+            onFinished();
+          }
+        }
+      };
+
+      try {
+        if (config.voiceOn && 'speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'zh-TW';
+          utter.rate = 0.9;
+          utter.pitch = 1.06;
+
+          const voices = window.speechSynthesis.getVoices();
+          const twVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('zh-tw'));
+          if (twVoice) utter.voice = twVoice;
+
+          if (onFinished) {
+            utter.onend = finishOnce;
+            utter.onerror = finishOnce;
+            const safeTimeout = Math.max(2500, text.length * 260);
+            speechTimer = setTimeout(finishOnce, safeTimeout);
+          }
+
+          window.speechSynthesis.speak(utter);
+        } else if (onFinished) {
+          speechTimer = setTimeout(finishOnce, 1200);
+        }
+      } catch (e) {
+        if (onFinished) {
+          speechTimer = setTimeout(finishOnce, 1200);
+        }
+      }
+    }
+
+    /* ==========================================================================
+       三、純色高對比幾何圖形、18 款生活物品 SVG 與 8 款車庫車輛 SVG
+       ========================================================================== */
+    const SHAPES = {
+      circle: {
+        key: 'circle',
+        name: '圓形',
+        cue: '圓圓的',
+        badgeClass: 'bg-shape-circle',
+        color: '#EF4444'
+      },
+      square: {
+        key: 'square',
+        name: '正方形',
+        cue: '方方的',
+        badgeClass: 'bg-shape-square',
+        color: '#3B82F6'
+      },
+      triangle: {
+        key: 'triangle',
+        name: '三角形',
+        cue: '尖尖的',
+        badgeClass: 'bg-shape-triangle',
+        color: '#10B981'
+      }
+    };
+
+    /**
+     * 繪製左側起點的超大純色幾何圖形（正方形採用尖銳 90 度直角，完全無圓角）
+     */
+    function buildSolidShapeSVG(shapeKey) {
+      if (shapeKey === 'circle') {
+        return `
+          <svg viewBox="0 0 160 160" width="100%" height="100%">
+            <circle cx="80" cy="80" r="70" fill="#EF4444" stroke="#1E293B" stroke-width="6"/>
+          </svg>
+        `;
+      }
+      if (shapeKey === 'square') {
+        return `
+          <svg viewBox="0 0 160 160" width="100%" height="100%">
+            <rect x="16" y="16" width="128" height="128" rx="0" ry="0" fill="#3B82F6" stroke="#1E293B" stroke-width="6" stroke-linejoin="miter"/>
+          </svg>
+        `;
+      }
+      return `
+        <svg viewBox="0 0 160 160" width="100%" height="100%">
+          <polygon points="80,16 146,136 14,136" fill="#10B981" stroke="#1E293B" stroke-width="6" stroke-linejoin="miter"/>
+        </svg>
+      `;
+    }
+
+    /**
+     * 繪製配對成功時疊加在生活物品上的發光虛線幾何透視框（正方形為銳利 90 度直角）
+     */
+    function buildDashedOutlineSVG(shapeKey) {
+      const color = SHAPES[shapeKey].color;
+      if (shapeKey === 'circle') {
+        return `
+          <svg viewBox="0 0 160 160">
+            <circle cx="80" cy="80" r="68" fill="none" stroke="#FACC15" stroke-width="14" opacity="0.55"/>
+            <circle cx="80" cy="80" r="68" fill="none" stroke="${color}" stroke-width="7" stroke-dasharray="16 10" stroke-linecap="round"/>
+          </svg>
+        `;
+      }
+      if (shapeKey === 'square') {
+        return `
+          <svg viewBox="0 0 160 160">
+            <rect x="14" y="14" width="132" height="132" rx="0" ry="0" fill="none" stroke="#FACC15" stroke-width="14" stroke-linejoin="miter" opacity="0.55"/>
+            <rect x="14" y="14" width="132" height="132" rx="0" ry="0" fill="none" stroke="${color}" stroke-width="7" stroke-dasharray="16 10" stroke-linecap="butt" stroke-linejoin="miter"/>
+          </svg>
+        `;
+      }
+      return `
+        <svg viewBox="0 0 160 160">
+          <polygon points="80,14 148,138 12,138" fill="none" stroke="#FACC15" stroke-width="14" stroke-linejoin="miter" opacity="0.55"/>
+          <polygon points="80,14 148,138 12,138" fill="none" stroke="${color}" stroke-width="7" stroke-dasharray="16 10" stroke-linecap="butt" stroke-linejoin="miter"/>
+        </svg>
+      `;
+    }
+
+    /**
+     * 18 款日式繪本風格生活物品（圓形 6 款、尖銳直角正方形 6 款、三角形 6 款）
+     */
+    const OBJECT_CATALOG = [
+      // --- 圓形物品（6 款） ---
+      {
+        id: 'tire',
+        shape: 'circle',
+        name: '汽車輪胎',
+        svg: `
+          <svg class="item-art" viewBox="0 0 160 160">
+            <circle cx="80" cy="80" r="68" fill="#334155" stroke="#1E293B" stroke-width="6"/>
+            <circle cx="80" cy="80" r="57" fill="none" stroke="#64748B" stroke-width="5" stroke-dasharray="12 8"/>
+            <circle cx="80" cy="80" r="40" fill="#E2E8F0" stroke="#1E293B" stroke-width="5"/>
+            <circle cx="80" cy="80" r="31" fill="#475569"/>
+            <line x1="80" y1="45" x2="80" y2="115" stroke="#F8FAFC" stroke-width="9" stroke-linecap="round"/>
+            <line x1="47" y1="68" x2="113" y2="92" stroke="#F8FAFC" stroke-width="9" stroke-linecap="round"/>
+            <line x1="59" y1="108" x2="101" y2="52" stroke="#F8FAFC" stroke-width="9" stroke-linecap="round"/>
+            <circle cx="80" cy="80" r="13" fill="#CBD5E1" stroke="#1E293B" stroke-width="4"/>
+            <circle cx="80" cy="80" r="5" fill="#EF4444"/>
+          </svg>`
+      },
+      {
+        id: 'clock',
+        shape: 'circle',
+        name: '時鐘',
+        svg: `
+          <svg class="item-art" viewBox="0 0 160 160">
+            <circle cx="80" cy="80" r="68" fill="#EF4444" stroke="#1E293B" stroke-width="6"/>
+            <circle cx="80" cy="80" r="55" fill="#FFFBEB" stroke="#1E293B" stroke-width="4"/>
+            <line x1="80" y1="31" x2="80" y2="41" stroke="#1E293B" stroke-width="5" stroke-linecap="round"/>
+            <line x1="80" y1="119" x2="80" y2="129" stroke="#1E293B" stroke-width="5" stroke-linecap="round"/>
+            <line x1="31" y1="80" x2="41" y2="80" stroke="#1E293B" stroke-width="5" stroke-linecap="round"/>
+            <line x1="119" y1="80" x2="129" y2="80" stroke="#1E293B" stroke-width="5" stroke-linecap="round"/>
+            <line x1="80" y1="80" x2="80" y2="44" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/>
+            <line x1="80" y1="80" x2="108" y2="80" stroke="#1E293B" stroke-width="5.5" stroke-linecap="round"/>
+            <circle cx="80" cy="80" r="7" fill="#EF4444" stroke="#1E293B" stroke-width="3"/>
+          </svg>`
+      },
+      {
+        id: 'basketball',
+        shape: 'circle',
+        name: '籃球',
+        svg: `
+          <svg class="item-art" viewBox="0 0 160 160">
+            <circle cx="80" cy="80" r="67" fill="#F97316" stroke="#1E293B" stroke-width="6"/>
+            <path d="M 38 34 A 56 56 0 0 1 82 22" fill="none" stroke="#FED7AA" stroke-width="6" stroke-linecap="round"/>
+            <line x1="13" y1="80" x2="147" y2="80" stroke="#1E293B" stroke-width="5"/>
+            <line x1="80" y1="13" x2="80" y2="147" stroke="#1E293B" stroke-width="5"/>
+            <path d="M 32 30 Q 64 80 32 130" fill="none" stroke="#1E293B" stroke-width="5"/>
+            <path d="M 128 30 Q 96 80 128 130" fill="none" stroke="#1E293B" stroke-width="5"/>
+          </svg>`
+      },
+      {
+        id: 'donut',
+        shape: 'circle',
+        name: '甜甜圈',
+        svg: `
+          <svg class="item-art" viewBox="0 0 160 160">
+            <circle cx="80" cy="80" r="67" fill="#F59E0B" stroke="#1E293B" stroke-width="6"/>
+            <path d="M 18 78 C 18 36 52 16 80 16 C 108 16 142 36 142 78 C 136 92 122 86 114 96 C 106 106 94 100 80 106 C 66 100 54 106 46 96 C 38 86 24 92 18 78 Z"
+                  fill="#F472B6" stroke="#1E293B" stroke-width="5"/>
+            <circle cx="80" cy="80" r="24" fill="#FFFFFF" stroke="#1E293B" stroke-width="6"/>
+            <rect x="44" y="38" width="12" height="5" rx="2.5" fill="#FEF08A" transform="rotate(25 44 38)"/>
+            <rect x="102" y="35" width="12" height="5" rx="2.5" fill="#38BDF8" transform="rotate(-20 102 35)"/>
+            <rect x="34" y="64" width="12" height="5" rx="2.5" fill="#FFFFFF" transform="rotate(-15 34 64)"/>
+            <rect x="114" y="64" width="12" height="5" rx="2.5" fill="#FEF08A" transform="rotate(30 114 64)"/>
+            <rect x="74" y="30" width="12" height="5" rx="2.5" fill="#4ADE80" transform="rotate(10 74 30)"/>
+          </svg>`
+      },
+      {
+        id: 'cookie',
+        shape: 'circle',
+        name: '圓餅乾',
+        svg: `
+          <svg class="item-art" viewBox="0 0 160 160">
+            <circle cx="80" cy="80" r="67" fill="#FBBF24" stroke="#1E293B" stroke-width="6"/>
+            <circle cx="80" cy="80" r="57" fill="none" stroke="#D97706" stroke-width="3.5" stroke-dasharray="8 8"/>
+            <circle cx="55" cy="48" r="8.5" fill="#451A03"/>
+            <circle cx="102" cy="52" r="7.5" fill="#451A03"/>
+            <circle cx="78" cy="78" r="9.5" fill="#451A03"/>
+            <circle cx="46" cy="92" r="7" fill="#451A03"/>
+            <circle cx="108" cy="94" r="8.5" fill="#451A03"/>
+            <circle cx="75" cy="114" r="7.5" fill="#451A03"/>
+          </svg>`
+      },
+      {
+        id: 'steering',
+        shape: 'circle',
+        name: '方向盤',
+        svg: `
+          <svg class="item-art" viewBox="0 0 160 160">
+            <circle cx="80" cy="80" r="62" fill="none" stroke="#1E293B" stroke-width="20"/>
+            <circle cx="80" cy="80" r="62" fill="none" stroke="#64748B" stroke-width="7" stroke-dasharray="18 12"/>
+            <line x1="22" y1="75" x2="138" y2="75" stroke="#1E293B" stroke-width="16" stroke-linecap="round"/>
+            <line x1="80" y1="80" x2="80" y2="138" stroke="#1E293B" stroke-width="16" stroke-linecap="round"/>
+            <circle cx="80" cy="80" r="24" fill="#334155" stroke="#94A3B8" stroke-width="4"/>
+            <circle cx="80" cy="80" r="10" fill="#EF4444"/>
+          </svg>`
+      },
+
+      // --- 正方形物品（6 款：外框皆為明確尖銳的 90 度直角） ---
+      {
+        id: 'toast',
+        shape: 'square',
+        name: '白吐司',
+        svg: `
+          <svg class="item-art" viewBox="0 0 160 160">
+            <rect x="18" y="18" width="124" height="124" rx="0" ry="0" fill="#D97706" stroke="#1E293B" stroke-width="6" stroke-linejoin="miter"/>
+            <rect x="30" y="30" width="100" height="100" rx="0" ry="0" fill="#FFFBEB"/>
+            <circle cx="50" cy="52" r="3" fill="#D97706" opacity="0.45"/>
+            <circle cx="105" cy="58" r="3.5" fill="#D97706" opacity="0.4"/>
+            <circle cx="56" cy="104" r="3" fill="#D97706" opacity="0.45"/>
+            <rect x="60" y="62" width="40" height="36" rx="0" ry="0" fill="#FDE047" stroke="#CA8A04" stroke-width="3.5" transform="rotate(-8 80 80)"/>
+          </svg>`
+      },
+      {
+        id: 'window',
+        shape: 'square',
+        name: '窗戶',
+        svg: `
+          <svg class="item-art" viewBox="0 0 160 160">
+            <rect x="18" y="18" width="124" height="124" rx="0" ry="0" fill="#B45309" stroke="#1E293B" stroke-width="6" stroke-linejoin="miter"/>
+            <rect x="31" y="31" width="43" height="43" rx="0" ry="0" fill="#BAE6FD" stroke="#1E293B" stroke-width="4" stroke-linejoin="miter"/>
+            <rect x="86" y="31" width="43" height="43" rx="0" ry="0" fill="#BAE6FD" stroke="#1E293B" stroke-width="4" stroke-linejoin="miter"/>
+            <rect x="31" y="86" width="43" height="43" rx="0" ry="0" fill="#E0F2FE" stroke="#1E293B" stroke-width="4" stroke-linejoin="miter"/>
+            <rect x="86" y="86" width="43" height="43" rx="0" ry="0" fill="#E0F2FE" stroke="#1E293B" stroke-width="4" stroke-linejoin="miter"/>
+            <line x1="39" y1="41" x2="54" y2="56" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+            <line x1="94" y1="41" x2="109" y2="56" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+          </svg>`
+      },
+      {
+        id: 'cracker',
+        shape: 'square',
+        name: '蘇打餅乾',
+        svg: `
+          <svg class="item-art" viewBox="0 0 160 160">
+            <rect x="20" y="20" width="120" height="120" rx="0" ry="0" fill="#FCD34D" stroke="#1E293B" stroke-width="6" stroke-linejoin="miter"/>
+            <rect x="29" y="29" width="102" height="102" rx="0" ry="0" fill="none" stroke="#B45309" stroke-width="2.5" stroke-dasharray="6 5"/>
+            <circle cx="50" cy="50" r="4" fill="#78350F"/>
+            <circle cx="80" cy="50" r="4" fill="#78350F"/>
+            <circle cx="110" cy="50" r="4" fill="#78350F"/>
+            <circle cx="50" cy="80" r="4" fill="#78350F"/>
+            <circle cx="80" cy="80" r="4" fill="#78350F"/>
+            <circle cx="110" cy="80" r="4" fill="#78350F"/>
+            <circle cx="50" cy="110" r="4" fill="#78350F"/>
+            <circle cx="80" cy="110" r="4" fill="#78350F"/>
+            <circle cx="110" cy="110" r="4" fill="#78350F"/>
+          </svg>`
+      },
+      {
+        id: 'frame',
+        shape: 'square',
+        name: '相框',
+        svg: `
+          <svg class="item-art" viewBox="0 0 160 160">
+            <rect x="18" y="18" width="124" height="124" rx="0" ry="0" fill="#92400E" stroke="#1E293B" stroke-width="6" stroke-linejoin="miter"/>
+            <line x1="18" y1="18" x2="36" y2="36" stroke="#1E293B" stroke-width="3"/>
+            <line x1="142" y1="18" x2="124" y2="36" stroke="#1E293B" stroke-width="3"/>
+            <line x1="18" y1="142" x2="36" y2="124" stroke="#1E293B" stroke-width="3"/>
+            <line x1="142" y1="142" x2="124" y2="124" stroke="#1E293B" stroke-width="3"/>
+            <rect x="36" y="36" width="88" height="88" rx="0" ry="0" fill="#38BDF8" stroke="#FEF3C7" stroke-width="4" stroke-linejoin="miter"/>
+            <circle cx="102" cy="56" r="11" fill="#FACC15"/>
+            <path d="M 38 106 Q 64 80 88 100 Q 106 88 122 104 L 122 122 L 38 122 Z" fill="#22C55E"/>
+          </svg>`
+      },
+      {
+        id: 'cushion',
+        shape: 'square',
+        name: '抱枕',
+        svg: `
+          <svg class="item-art" viewBox="0 0 160 160">
+            <rect x="20" y="20" width="120" height="120" rx="0" ry="0" fill="#FB7185" stroke="#1E293B" stroke-width="6" stroke-linejoin="miter"/>
+            <rect x="33" y="33" width="94" height="94" rx="0" ry="0" fill="none" stroke="#FFE4E6" stroke-width="3.5" stroke-dasharray="8 6"/>
+            <circle cx="56" cy="56" r="7" fill="#FEF08A" stroke="#1E293B" stroke-width="2.5"/>
+            <circle cx="104" cy="56" r="7" fill="#FEF08A" stroke="#1E293B" stroke-width="2.5"/>
+            <circle cx="80" cy="80" r="8" fill="#FEF08A" stroke="#1E293B" stroke-width="2.5"/>
+            <circle cx="56" cy="104" r="7" fill="#FEF08A" stroke="#1E293B" stroke-width="2.5"/>
+            <circle cx="104" cy="104" r="7" fill="#FEF08A" stroke="#1E293B" stroke-width="2.5"/>
+          </svg>`
+      },
+      {
+        id: 'gift',
+        shape: 'square',
+        name: '禮物盒',
+        svg: `
+          <svg class="item-art" viewBox="0 0 160 160">
+            <rect x="20" y="22" width="120" height="118" rx="0" ry="0" fill="#3B82F6" stroke="#1E293B" stroke-width="6" stroke-linejoin="miter"/>
+            <rect x="69" y="22" width="22" height="118" rx="0" ry="0" fill="#FACC15" stroke="#1E293B" stroke-width="4" stroke-linejoin="miter"/>
+            <rect x="20" y="70" width="120" height="22" rx="0" ry="0" fill="#FACC15" stroke="#1E293B" stroke-width="4" stroke-linejoin="miter"/>
+            <ellipse cx="62" cy="70" rx="18" ry="12" fill="#FDE047" stroke="#1E293B" stroke-width="4" transform="rotate(-25 62 70)"/>
+            <ellipse cx="98" cy="70" rx="18" ry="12" fill="#FDE047" stroke="#1E293B" stroke-width="4" transform="rotate(25 98 70)"/>
+            <circle cx="80" cy="80" r="11" fill="#FACC15" stroke="#1E293B" stroke-width="4"/>
+          </svg>`
+      },
+
+      // --- 三角形物品（6 款） ---
+      {
+        id: 'onigiri',
+        shape: 'triangle',
+        name: '御飯糰',
+        svg: `
+          <svg class="item-art" viewBox="0 0 160 160">
+            <path d="M 80 18 Q 92 18 100 32 L 142 118 Q 150 134 132 136 L 28 136 Q 10 134 18 118 L 60 32 Q 68 18 80 18 Z"
+                  fill="#FFFFFF" stroke="#1E293B" stroke-width="6"/>
+            <ellipse cx="64" cy="60" rx="4" ry="2.5" fill="#CBD5E1" transform="rotate(-25 64 60)"/>
+            <ellipse cx="92" cy="54" rx="4" ry="2.5" fill="#CBD5E1" transform="rotate(20 92 54)"/>
+            <ellipse cx="78" cy="76" rx="4.5" ry="2.5" fill="#CBD5E1" transform="rotate(-10 78 76)"/>
+            <rect x="52" y="92" width="56" height="44" rx="5" fill="#1E293B" stroke="#1E293B" stroke-width="4"/>
+          </svg>`
+      },
+      {
+        id: 'watermelon',
+        shape: 'triangle',
+        name: '西瓜',
+        svg: `
+          <svg class="item-art" viewBox="0 0 160 160">
+            <polygon points="80,16 144,136 16,136" fill="#16A34A" stroke="#1E293B" stroke-width="6" stroke-linejoin="round"/>
+            <polygon points="80,23 136,125 24,125" fill="#ECFCCB"/>
+            <polygon points="80,29 129,118 31,118" fill="#F43F5E"/>
+            <ellipse cx="80" cy="62" rx="3.5" ry="5.5" fill="#1E293B"/>
+            <ellipse cx="62" cy="86" rx="3.5" ry="5.5" fill="#1E293B" transform="rotate(15 62 86)"/>
+            <ellipse cx="98" cy="86" rx="3.5" ry="5.5" fill="#1E293B" transform="rotate(-15 98 86)"/>
+            <ellipse cx="50" cy="106" rx="3.5" ry="5.5" fill="#1E293B" transform="rotate(20 50 106)"/>
+            <ellipse cx="80" cy="104" rx="3.5" ry="5.5" fill="#1E293B"/>
+            <ellipse cx="110" cy="106" rx="3.5" ry="5.5" fill="#1E293B" transform="rotate(-20 110 106)"/>
+          </svg>`
+      },
+      {
+        id: 'tent',
+        shape: 'triangle',
+        name: '帳篷',
+        svg: `
+          <svg class="item-art" viewBox="0 0 160 160">
+            <line x1="70" y1="12" x2="90" y2="28" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/>
+            <line x1="90" y1="12" x2="70" y2="28" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/>
+            <polygon points="80,20 144,136 16,136" fill="#FB923C" stroke="#1E293B" stroke-width="6" stroke-linejoin="round"/>
+            <polygon points="80,60 110,136 50,136" fill="#FEF08A" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+            <line x1="80" y1="60" x2="80" y2="136" stroke="#1E293B" stroke-width="4"/>
+          </svg>`
+      },
+      {
+        id: 'cheese',
+        shape: 'triangle',
+        name: '起司',
+        svg: `
+          <svg class="item-art" viewBox="0 0 160 160">
+            <polygon points="80,18 144,136 16,136" fill="#FACC15" stroke="#1E293B" stroke-width="6" stroke-linejoin="round"/>
+            <circle cx="75" cy="68" r="10" fill="#CA8A04"/>
+            <circle cx="56" cy="106" r="12" fill="#CA8A04"/>
+            <circle cx="102" cy="102" r="8.5" fill="#CA8A04"/>
+            <circle cx="82" cy="118" r="6" fill="#CA8A04"/>
+          </svg>`
+      },
+      {
+        id: 'pizza',
+        shape: 'triangle',
+        name: '披薩',
+        svg: `
+          <svg class="item-art" viewBox="0 0 160 160">
+            <polygon points="80,18 142,128 18,128" fill="#FACC15" stroke="#1E293B" stroke-width="6" stroke-linejoin="round"/>
+            <rect x="16" y="118" width="128" height="20" rx="10" fill="#D97706" stroke="#1E293B" stroke-width="6"/>
+            <circle cx="80" cy="62" r="10" fill="#EF4444" stroke="#1E293B" stroke-width="3"/>
+            <circle cx="58" cy="94" r="11" fill="#EF4444" stroke="#1E293B" stroke-width="3"/>
+            <circle cx="102" cy="96" r="10.5" fill="#EF4444" stroke="#1E293B" stroke-width="3"/>
+            <circle cx="78" cy="104" r="6" fill="#22C55E"/>
+          </svg>`
+      },
+      {
+        id: 'sign',
+        shape: 'triangle',
+        name: '警告標誌',
+        svg: `
+          <svg class="item-art" viewBox="0 0 160 160">
+            <polygon points="80,16 146,136 14,136" fill="#EF4444" stroke="#1E293B" stroke-width="6" stroke-linejoin="round"/>
+            <polygon points="80,38 128,122 32,122" fill="#FEF08A" stroke="#1E293B" stroke-width="4" stroke-linejoin="round"/>
+            <rect x="74" y="62" width="12" height="34" rx="6" fill="#1E293B"/>
+            <circle cx="80" cy="108" r="7" fill="#1E293B"/>
+          </svg>`
+      }
+    ];
+
+    /**
+     * 8 款日式繪本風車車獎勵 SVG（警車、消防車、救護車、挖土機、垃圾車、校車、賽車、冰淇淋車）
+     */
+    const VEHICLE_REWARDS = [
+      {
+        name: '警車',
+        svg: `
+          <svg viewBox="0 0 120 80">
+            <rect x="48" y="8" width="24" height="10" rx="4" fill="#EF4444" stroke="#1E293B" stroke-width="4"/>
+            <path d="M 28 36 L 40 18 L 80 18 L 92 36 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="4" stroke-linejoin="round"/>
+            <rect x="12" y="34" width="96" height="26" rx="8" fill="#1E293B" stroke="#1E293B" stroke-width="4"/>
+            <rect x="26" y="38" width="68" height="12" rx="4" fill="#FFFFFF"/>
+            <circle cx="34" cy="62" r="11" fill="#475569" stroke="#1E293B" stroke-width="4"/>
+            <circle cx="34" cy="62" r="4" fill="#F8FAFC"/>
+            <circle cx="86" cy="62" r="11" fill="#475569" stroke="#1E293B" stroke-width="4"/>
+            <circle cx="86" cy="62" r="4" fill="#F8FAFC"/>
+          </svg>`
+      },
+      {
+        name: '消防車',
+        svg: `
+          <svg viewBox="0 0 120 80">
+            <rect x="24" y="12" width="66" height="8" rx="3" fill="#E2E8F0" stroke="#1E293B" stroke-width="3.5"/>
+            <rect x="14" y="24" width="92" height="36" rx="8" fill="#EF4444" stroke="#1E293B" stroke-width="4"/>
+            <rect x="78" y="30" width="20" height="14" rx="4" fill="#BAE6FD" stroke="#1E293B" stroke-width="3.5"/>
+            <rect x="22" y="42" width="46" height="6" rx="3" fill="#FACC15"/>
+            <circle cx="34" cy="62" r="11" fill="#475569" stroke="#1E293B" stroke-width="4"/>
+            <circle cx="34" cy="62" r="4" fill="#F8FAFC"/>
+            <circle cx="86" cy="62" r="11" fill="#475569" stroke="#1E293B" stroke-width="4"/>
+            <circle cx="86" cy="62" r="4" fill="#F8FAFC"/>
+          </svg>`
+      },
+      {
+        name: '救護車',
+        svg: `
+          <svg viewBox="0 0 120 80">
+            <rect x="52" y="10" width="16" height="8" rx="3" fill="#3B82F6" stroke="#1E293B" stroke-width="3.5"/>
+            <rect x="14" y="20" width="92" height="40" rx="9" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+            <rect x="78" y="28" width="20" height="15" rx="4" fill="#BAE6FD" stroke="#1E293B" stroke-width="3.5"/>
+            <rect x="40" y="28" width="8" height="22" rx="2" fill="#EF4444"/>
+            <rect x="33" y="35" width="22" height="8" rx="2" fill="#EF4444"/>
+            <circle cx="34" cy="62" r="11" fill="#475569" stroke="#1E293B" stroke-width="4"/>
+            <circle cx="34" cy="62" r="4" fill="#F8FAFC"/>
+            <circle cx="86" cy="62" r="11" fill="#475569" stroke="#1E293B" stroke-width="4"/>
+            <circle cx="86" cy="62" r="4" fill="#F8FAFC"/>
+          </svg>`
+      },
+      {
+        name: '挖土機',
+        svg: `
+          <svg viewBox="0 0 120 80">
+            <path d="M 68 36 L 90 16 L 106 34" fill="none" stroke="#1E293B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M 98 32 L 114 32 L 110 48 L 96 44 Z" fill="#64748B" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/>
+            <rect x="26" y="18" width="38" height="26" rx="6" fill="#FACC15" stroke="#1E293B" stroke-width="4"/>
+            <rect x="34" y="23" width="22" height="14" rx="3" fill="#BAE6FD" stroke="#1E293B" stroke-width="3"/>
+            <rect x="18" y="42" width="56" height="14" rx="6" fill="#F59E0B" stroke="#1E293B" stroke-width="4"/>
+            <rect x="16" y="54" width="60" height="16" rx="8" fill="#334155" stroke="#1E293B" stroke-width="4"/>
+            <circle cx="30" cy="62" r="4.5" fill="#CBD5E1"/>
+            <circle cx="46" cy="62" r="4.5" fill="#CBD5E1"/>
+            <circle cx="62" cy="62" r="4.5" fill="#CBD5E1"/>
+          </svg>`
+      },
+      {
+        name: '垃圾車',
+        svg: `
+          <svg viewBox="0 0 120 80">
+            <rect x="14" y="20" width="62" height="38" rx="6" fill="#FACC15" stroke="#1E293B" stroke-width="4"/>
+            <line x1="34" y1="22" x2="34" y2="56" stroke="#CA8A04" stroke-width="4"/>
+            <line x1="54" y1="22" x2="54" y2="56" stroke="#CA8A04" stroke-width="4"/>
+            <rect x="76" y="28" width="28" height="30" rx="6" fill="#22C55E" stroke="#1E293B" stroke-width="4"/>
+            <rect x="82" y="33" width="16" height="12" rx="3" fill="#BAE6FD" stroke="#1E293B" stroke-width="3"/>
+            <circle cx="34" cy="62" r="11" fill="#475569" stroke="#1E293B" stroke-width="4"/>
+            <circle cx="34" cy="62" r="4" fill="#F8FAFC"/>
+            <circle cx="88" cy="62" r="11" fill="#475569" stroke="#1E293B" stroke-width="4"/>
+            <circle cx="88" cy="62" r="4" fill="#F8FAFC"/>
+          </svg>`
+      },
+      {
+        name: '校車',
+        svg: `
+          <svg viewBox="0 0 120 80">
+            <rect x="12" y="20" width="96" height="40" rx="9" fill="#FACC15" stroke="#1E293B" stroke-width="4"/>
+            <rect x="20" y="27" width="16" height="14" rx="3" fill="#BAE6FD" stroke="#1E293B" stroke-width="3"/>
+            <rect x="42" y="27" width="16" height="14" rx="3" fill="#BAE6FD" stroke="#1E293B" stroke-width="3"/>
+            <rect x="64" y="27" width="16" height="14" rx="3" fill="#BAE6FD" stroke="#1E293B" stroke-width="3"/>
+            <rect x="86" y="27" width="15" height="14" rx="3" fill="#BAE6FD" stroke="#1E293B" stroke-width="3"/>
+            <line x1="14" y1="47" x2="106" y2="47" stroke="#1E293B" stroke-width="4"/>
+            <circle cx="34" cy="62" r="11" fill="#475569" stroke="#1E293B" stroke-width="4"/>
+            <circle cx="34" cy="62" r="4" fill="#F8FAFC"/>
+            <circle cx="86" cy="62" r="11" fill="#475569" stroke="#1E293B" stroke-width="4"/>
+            <circle cx="86" cy="62" r="4" fill="#F8FAFC"/>
+          </svg>`
+      },
+      {
+        name: '賽車',
+        svg: `
+          <svg viewBox="0 0 120 80">
+            <path d="M 32 38 L 48 22 L 78 22 L 90 38 Z" fill="#BAE6FD" stroke="#1E293B" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M 10 42 Q 16 34 32 36 L 90 36 Q 108 36 110 48 L 110 58 L 10 58 Z" fill="#3B82F6" stroke="#1E293B" stroke-width="4" stroke-linejoin="round"/>
+            <rect x="26" y="45" width="66" height="6" rx="3" fill="#FACC15"/>
+            <circle cx="34" cy="60" r="11" fill="#475569" stroke="#1E293B" stroke-width="4"/>
+            <circle cx="34" cy="60" r="4.5" fill="#FACC15"/>
+            <circle cx="86" cy="60" r="11" fill="#475569" stroke="#1E293B" stroke-width="4"/>
+            <circle cx="86" cy="60" r="4.5" fill="#FACC15"/>
+          </svg>`
+      },
+      {
+        name: '冰淇淋車',
+        svg: `
+          <svg viewBox="0 0 120 80">
+            <circle cx="52" cy="14" r="9" fill="#F472B6" stroke="#1E293B" stroke-width="3.5"/>
+            <rect x="14" y="22" width="92" height="38" rx="9" fill="#FFFBEB" stroke="#1E293B" stroke-width="4"/>
+            <rect x="16" y="40" width="88" height="18" rx="4" fill="#F9A8D4"/>
+            <rect x="24" y="28" width="44" height="15" rx="3" fill="#BAE6FD" stroke="#1E293B" stroke-width="3"/>
+            <rect x="78" y="28" width="20" height="15" rx="3" fill="#BAE6FD" stroke="#1E293B" stroke-width="3"/>
+            <circle cx="34" cy="62" r="11" fill="#475569" stroke="#1E293B" stroke-width="4"/>
+            <circle cx="34" cy="62" r="4" fill="#F8FAFC"/>
+            <circle cx="86" cy="62" r="11" fill="#475569" stroke="#1E293B" stroke-width="4"/>
+            <circle cx="86" cy="62" r="4" fill="#F8FAFC"/>
+          </svg>`
+      }
+    ];
+
+    /* ==========================================================================
+       四、遊戲狀態與老師設定參數
+       ========================================================================== */
+    const config = {
+      practiceMode: 'single_circle', // 'single_circle' (預設) | 'single_square' | 'single_triangle' | 'match_2' | 'match_3'
+      garageGoal: 3,                 // 3 (預設) | 4 | 5 | 6
+      voiceOn: true,                 // 語音朗讀開關
+      sfxOn: true                    // 音效開關
+    };
+
+    let tempConfig = { ...config };
+    let currentShapeKey = 'circle';
+    let lastMixedShape = null;
+    let currentCards = [];           // [{ obj, matched }]
+    let collectedVehicles = [];
+    let wrongCountThisRound = 0;
+    let isRoundFinished = false;
+    let isAnimating = false;
+    let lastActionTimestamp = 0;     // 600ms 防手抖去抖動時間戳
+
+    /* ==========================================================================
+       五、初始化與關卡出題邏輯
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      setupPointerDragInteraction();
+      renderGarageStalls();
+      initRound(false);
+    });
+
+    function shuffleList(list) {
+      const copy = [...list];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getInstructionSpeech() {
+      const shapeName = SHAPES[currentShapeKey].name;
+      return `把${shapeName}推到一樣形狀的東西上！`;
+    }
+
+    function replayPromptVoice() {
+      unlockAudio();
+      playPopSound();
+      speakZhTW(getInstructionSpeech(), null);
+    }
+
+    function updateTopUI() {
+      const currentRoundNum = Math.min(collectedVehicles.length + 1, config.garageGoal);
+      document.getElementById('round-indicator').textContent = `第 ${currentRoundNum} / ${config.garageGoal} 關`;
+
+      const shapeInfo = SHAPES[currentShapeKey];
+      const bannerPill = document.getElementById('banner-shape-pill');
+      bannerPill.textContent = shapeInfo.name;
+      bannerPill.className = `shape-word-pill ${shapeInfo.badgeClass}`;
+
+      const remainingTargets = currentCards.filter(c => c.obj.shape === currentShapeKey && !c.matched).length;
+      const remainingBadge = document.getElementById('remaining-badge');
+      remainingBadge.textContent = remainingTargets > 0 ? `還要找 ${remainingTargets} 個` : '全部找到了！';
+    }
+
+    /**
+     * 更新左側起點的超大純色幾何圖形
+     */
+    function renderStartZoneShape(withPopAnimation = true) {
+      const shapeEl = document.getElementById('draggable-shape');
+      const labelEl = document.getElementById('start-shape-label');
+      const shapeInfo = SHAPES[currentShapeKey];
+
+      labelEl.textContent = shapeInfo.name;
+      labelEl.className = `start-shape-name ${shapeInfo.badgeClass}`;
+
+      const remainingTargets = currentCards.filter(c => c.obj.shape === currentShapeKey && !c.matched).length;
+      if (remainingTargets <= 0) {
+        shapeEl.style.opacity = '0';
+        shapeEl.style.pointerEvents = 'none';
+        return;
+      }
+
+      shapeEl.innerHTML = buildSolidShapeSVG(currentShapeKey);
+      shapeEl.style.opacity = '1';
+      shapeEl.style.pointerEvents = 'auto';
+
+      if (withPopAnimation) {
+        shapeEl.classList.remove('shape-pop-in');
+        void shapeEl.offsetWidth;
+        shapeEl.classList.add('shape-pop-in');
+      }
+    }
+
+    /**
+     * 建立新回合題目
+     */
+    function initRound(shouldSpeak = true) {
+      clearSpeechTimers();
+      isRoundFinished = false;
+      isAnimating = false;
+      wrongCountThisRound = 0;
+
+      const allShapeKeys = ['circle', 'square', 'triangle'];
+
+      if (config.practiceMode.startsWith('single_')) {
+        // 單一形狀專練模式：右側放 3 個同形狀生活物品，全部配對成功過關
+        currentShapeKey = config.practiceMode.replace('single_', '');
+        const matchingPool = shuffleList(OBJECT_CATALOG.filter(item => item.shape === currentShapeKey));
+        currentCards = matchingPool.slice(0, 3).map(obj => ({ obj, matched: false }));
+      } else {
+        // 二選一 或 三選一綜合配對模式
+        const candidates = allShapeKeys.filter(k => k !== lastMixedShape);
+        currentShapeKey = candidates[Math.floor(Math.random() * candidates.length)];
+        lastMixedShape = currentShapeKey;
+
+        const targetObj = shuffleList(OBJECT_CATALOG.filter(item => item.shape === currentShapeKey))[0];
+        const distractorShapes = shuffleList(allShapeKeys.filter(k => k !== currentShapeKey));
+        const distractorTotal = config.practiceMode === 'match_3' ? 2 : 1;
+
+        const chosenObjects = [targetObj];
+        for (let i = 0; i < distractorTotal; i++) {
+          const dShape = distractorShapes[i % distractorShapes.length];
+          const dObj = shuffleList(OBJECT_CATALOG.filter(item => item.shape === dShape))[0];
+          chosenObjects.push(dObj);
+        }
+
+        currentCards = shuffleList(chosenObjects).map(obj => ({ obj, matched: false }));
+      }
+
+      updateTopUI();
+      renderStartZoneShape(true);
+      renderTargetCards();
+
+      if (shouldSpeak) {
+        speakZhTW(getInstructionSpeech(), null);
+      }
+    }
+
+    function renderTargetCards() {
+      const gridEl = document.getElementById('cards-grid');
+      gridEl.className = currentCards.length === 3 ? 'cols-3' : 'cols-2';
+      gridEl.innerHTML = '';
+
+      currentCards.forEach((entry, idx) => {
+        const card = document.createElement('div');
+        card.className = 'object-card';
+        card.id = `target-card-${idx}`;
+        card.dataset.idx = idx;
+
+        card.innerHTML = `
+          <div class="done-check-badge" id="check-badge-${idx}">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <div class="illustration-box">
+            ${entry.obj.svg}
+            <div class="dashed-shape-overlay" id="outline-overlay-${idx}">
+              ${buildDashedOutlineSVG(entry.obj.shape)}
+            </div>
+          </div>
+          <div class="object-name-tag">${entry.obj.name}</div>
+        `;
+
+        // 支援直接點擊右側卡片（防手抖雙軌互動）
+        card.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+          handleDirectCardTap(idx);
+        });
+
+        gridEl.appendChild(card);
+      });
+    }
+
+    /* ==========================================================================
+       六、雙軌互動：1. 直接點擊卡片飛入  2. 推拉拖曳＋110px 磁吸感應
+       ========================================================================== */
+    function isInputLocked() {
+      const now = Date.now();
+      if (isAnimating || isRoundFinished) return true;
+      if (now - lastActionTimestamp < 600) return true; // 600ms 手部震顫防連點保護
+      lastActionTimestamp = now;
+      return false;
+    }
+
+    function handleDirectCardTap(cardIdx) {
+      if (isInputLocked()) return;
+      unlockAudio();
+
+      const entry = currentCards[cardIdx];
+      if (!entry || entry.matched) return;
+
+      isAnimating = true;
+      playPopSound();
+
+      const startEl = document.getElementById('draggable-shape');
+      const cardEl = document.getElementById(`target-card-${cardIdx}`);
+      const startRect = startEl.getBoundingClientRect();
+      const targetRect = cardEl.getBoundingClientRect();
+
+      const flyer = document.createElement('div');
+      flyer.className = 'flying-shape-clone';
+      flyer.innerHTML = buildSolidShapeSVG(currentShapeKey);
+      flyer.style.left = `${startRect.left}px`;
+      flyer.style.top = `${startRect.top}px`;
+      flyer.style.width = `${startRect.width}px`;
+      flyer.style.height = `${startRect.height}px`;
+      document.body.appendChild(flyer);
+
+      startEl.style.opacity = '0.15';
+
+      requestAnimationFrame(() => {
+        const targetCenterX = targetRect.left + targetRect.width / 2 - 55;
+        const targetCenterY = targetRect.top + targetRect.height / 2 - 55;
+        flyer.style.left = `${targetCenterX}px`;
+        flyer.style.top = `${targetCenterY}px`;
+        flyer.style.width = '110px';
+        flyer.style.height = '110px';
+      });
+
+      setTimeout(() => {
+        flyer.remove();
+        evaluateMatch(cardIdx);
+      }, 410);
+    }
+
+    function setupPointerDragInteraction() {
+      const shapeEl = document.getElementById('draggable-shape');
+      const followerEl = document.getElementById('drag-follower');
+
+      let dragging = false;
+      let activePointerId = null;
+      let originX = 0;
+      let originY = 0;
+      let snappedCardIdx = -1;
+
+      shapeEl.addEventListener('pointerdown', (e) => {
+        if (isAnimating || isRoundFinished) return;
+        const now = Date.now();
+        if (now - lastActionTimestamp < 600) return;
+
+        unlockAudio();
+        dragging = true;
+        activePointerId = e.pointerId;
+        originX = e.clientX;
+        originY = e.clientY;
+        snappedCardIdx = -1;
+
+        shapeEl.setPointerCapture(activePointerId);
+        playPopSound();
+
+        followerEl.innerHTML = buildSolidShapeSVG(currentShapeKey);
+        followerEl.style.left = `${e.clientX}px`;
+        followerEl.style.top = `${e.clientY}px`;
+        followerEl.style.display = 'block';
+        shapeEl.style.opacity = '0.2';
+      });
+
+      shapeEl.addEventListener('pointermove', (e) => {
+        if (!dragging || e.pointerId !== activePointerId) return;
+
+        followerEl.style.left = `${e.clientX}px`;
+        followerEl.style.top = `${e.clientY}px`;
+
+        // 慷慨磁吸半徑：距離卡片中心 110px 內或進入卡片外擴 45px 範圍即磁吸
+        let bestIdx = -1;
+        let bestDistance = Infinity;
+
+        currentCards.forEach((entry, idx) => {
+          if (entry.matched) return;
+          const cardEl = document.getElementById(`target-card-${idx}`);
+          if (!cardEl) return;
+          const rect = cardEl.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          const distToCenter = Math.hypot(e.clientX - cx, e.clientY - cy);
+
+          const insideExpandedBounds =
+            e.clientX >= rect.left - 45 &&
+            e.clientX <= rect.right + 45 &&
+            e.clientY >= rect.top - 45 &&
+            e.clientY <= rect.bottom + 45;
+
+          if (distToCenter <= 110 || insideExpandedBounds) {
+            if (distToCenter < bestDistance) {
+              bestDistance = distToCenter;
+              bestIdx = idx;
+            }
+          }
+        });
+
+        if (bestIdx !== snappedCardIdx) {
+          if (snappedCardIdx !== -1) {
+            const oldCard = document.getElementById(`target-card-${snappedCardIdx}`);
+            if (oldCard) oldCard.classList.remove('magnetic-snap');
+          }
+          snappedCardIdx = bestIdx;
+          if (snappedCardIdx !== -1) {
+            const newCard = document.getElementById(`target-card-${snappedCardIdx}`);
+            if (newCard) newCard.classList.add('magnetic-snap');
+          }
+        }
+      });
+
+      const handlePointerFinish = (e) => {
+        if (!dragging || e.pointerId !== activePointerId) return;
+        dragging = false;
+        try {
+          shapeEl.releasePointerCapture(activePointerId);
+        } catch (err) {}
+
+        followerEl.style.display = 'none';
+        if (snappedCardIdx !== -1) {
+          const cardEl = document.getElementById(`target-card-${snappedCardIdx}`);
+          if (cardEl) cardEl.classList.remove('magnetic-snap');
+        }
+
+        const dragDist = Math.hypot(e.clientX - originX, e.clientY - originY);
+        lastActionTimestamp = Date.now();
+
+        if (snappedCardIdx !== -1) {
+          isAnimating = true;
+          shapeEl.style.opacity = '0';
+          evaluateMatch(snappedCardIdx);
+        } else {
+          // 放開在空白處：形狀平滑彈回起點；若只是輕點起點形狀則重播指令語音
+          renderStartZoneShape(true);
+          if (dragDist < 16) {
+            speakZhTW(getInstructionSpeech(), null);
+          }
+        }
+      };
+
+      shapeEl.addEventListener('pointerup', handlePointerFinish);
+      shapeEl.addEventListener('pointercancel', handlePointerFinish);
+    }
+
+    /* ==========================================================================
+       七、配對結果判定、形狀透視動畫與車庫集車獎勵
+       ========================================================================== */
+    function evaluateMatch(cardIdx) {
+      const entry = currentCards[cardIdx];
+      const cardEl = document.getElementById(`target-card-${cardIdx}`);
+      const shapeInfo = SHAPES[currentShapeKey];
+      const isCorrect = entry.obj.shape === currentShapeKey;
+
+      if (isCorrect) {
+        entry.matched = true;
+
+        // 顯示發光虛線幾何形狀透視框與綠色打勾徽章
+        cardEl.classList.remove('gentle-hint');
+        cardEl.classList.add('is-matched');
+        document.getElementById(`outline-overlay-${cardIdx}`).classList.add('show');
+        document.getElementById(`check-badge-${cardIdx}`).classList.add('show');
+
+        playMatchSuccessSound();
+        updateTopUI();
+
+        const remainingTargets = currentCards.filter(c => c.obj.shape === currentShapeKey && !c.matched).length;
+
+        if (remainingTargets > 0) {
+          // 還有其他同形狀物品待配對：起點形狀平滑重新出現
+          renderStartZoneShape(true);
+          isAnimating = false;
+          speakZhTW(`好棒！${shapeInfo.cue}${entry.obj.name}，是${shapeInfo.name}的！`, null);
+        } else {
+          // 本關所有目標形狀皆配對完成 -> 獎勵一台車車停入底部車庫！
+          isRoundFinished = true;
+          renderStartZoneShape(false);
+
+          const rewardCar = VEHICLE_REWARDS[collectedVehicles.length % VEHICLE_REWARDS.length];
+          collectedVehicles.push(rewardCar);
+          renderGarageStalls();
+
+          setTimeout(() => {
+            playVehicleRewardSound();
+          }, 260);
+
+          const roundPraise = `好棒！${shapeInfo.cue}${entry.obj.name}，是${shapeInfo.name}的！收集到一台${rewardCar.name}！`;
+
+          if (collectedVehicles.length >= config.garageGoal) {
+            speakZhTW(roundPraise, () => {
+              showVictoryCelebration();
+            }, 650);
+          } else {
+            speakZhTW(roundPraise, () => {
+              initRound(true);
+            }, 650);
+          }
+        }
+      } else {
+        // 溫和錯誤回饋：絕不用紅叉或刺耳音效，形狀彈回起點並讓正確卡片發出呼吸燈引導
+        wrongCountThisRound += 1;
+        playGentleRetrySound();
+        renderStartZoneShape(true);
+
+        cardEl.classList.remove('soft-wobble');
+        void cardEl.offsetWidth;
+        cardEl.classList.add('soft-wobble');
+
+        currentCards.forEach((c, idx) => {
+          if (c.obj.shape === currentShapeKey && !c.matched) {
+            const validCard = document.getElementById(`target-card-${idx}`);
+            if (validCard) validCard.classList.add('gentle-hint');
+          }
+        });
+
+        speakZhTW(`再試試看，找找看${shapeInfo.name}的東西！`, null);
+        setTimeout(() => {
+          isAnimating = false;
+        }, 420);
+      }
+    }
+
+    /* ==========================================================================
+       八、底部車庫渲染與全破慶祝
+       ========================================================================== */
+    function renderGarageStalls() {
+      const container = document.getElementById('parking-stalls-container');
+      const progressText = document.getElementById('garage-progress-label');
+
+      progressText.textContent = `已收集：${collectedVehicles.length} / ${config.garageGoal} 台車`;
+      container.innerHTML = '';
+
+      for (let i = 0; i < config.garageGoal; i++) {
+        const vehicle = collectedVehicles[i];
+        const stall = document.createElement('div');
+        stall.className = 'parking-stall' + (vehicle ? ' parked' : '');
+        stall.innerHTML = `<span class="stall-number">${i + 1}</span>`;
+
+        if (vehicle) {
+          stall.innerHTML += `
+            <div class="parked-vehicle-wrap">
+              ${vehicle.svg}
+              <span class="parked-vehicle-label">${vehicle.name}</span>
+            </div>
+          `;
+        }
+        container.appendChild(stall);
+      }
+    }
+
+    function showVictoryCelebration() {
+      const listEl = document.getElementById('celebration-vehicles-list');
+      listEl.innerHTML = collectedVehicles.map(v => `
+        <div class="bg-slate-800 border-4 border-amber-400 rounded-2xl px-4 py-2 flex flex-col items-center min-w-[104px]">
+          <div class="w-20 h-14">${v.svg}</div>
+          <span class="text-amber-200 font-black text-base mt-1">${v.name}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('celebration-modal').style.display = 'flex';
+      spawnCelebrationConfetti();
+      playVehicleRewardSound();
+      speakZhTW('太棒了！車車大車庫集滿啦！', null);
+    }
+
+    function spawnCelebrationConfetti() {
+      const colors = ['#EF4444', '#3B82F6', '#10B981', '#FACC15', '#F472B6', '#FB923C'];
+      for (let i = 0; i < 36; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.top = `${-10 - Math.random() * 40}px`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDuration = `${1.8 + Math.random() * 1.2}s`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 3100);
+      }
+    }
+
+    function restartWholeGame() {
+      document.getElementById('celebration-modal').style.display = 'none';
+      collectedVehicles = [];
+      renderGarageStalls();
+      initRound(true);
+    }
+
+    /* ==========================================================================
+       九、老師設定後台面板控制
+       ========================================================================== */
+    function openSettingsModal() {
+      clearSpeechTimers();
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      tempConfig = { ...config };
+      refreshSettingsButtons();
+      document.getElementById('settings-modal').style.display = 'flex';
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').style.display = 'none';
+    }
+
+    function setTempSetting(key, val) {
+      tempConfig[key] = val;
+      refreshSettingsButtons();
+    }
+
+    function refreshSettingsButtons() {
+      document.querySelectorAll('#group-practiceMode .setting-option-btn').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.val === tempConfig.practiceMode);
+      });
+      document.querySelectorAll('#group-garageGoal .setting-option-btn').forEach(btn => {
+        btn.classList.toggle('selected', Number(btn.dataset.val) === tempConfig.garageGoal);
+      });
+      document.querySelectorAll('#group-voiceOn .setting-option-btn').forEach(btn => {
+        btn.classList.toggle('selected', (btn.dataset.val === 'true') === tempConfig.voiceOn);
+      });
+      document.querySelectorAll('#group-sfxOn .setting-option-btn').forEach(btn => {
+        btn.classList.toggle('selected', (btn.dataset.val === 'true') === tempConfig.sfxOn);
+      });
+    }
+
+    function restartFromSettings() {
+      collectedVehicles = [];
+      renderGarageStalls();
+      closeSettingsModal();
+      initRound(true);
+    }
+
+    function applyTeacherSettings() {
+      Object.assign(config, tempConfig);
+      if (!config.voiceOn && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      collectedVehicles = [];
+      renderGarageStalls();
+      closeSettingsModal();
+      initRound(true);
+    }
+  </script>
+</body>
+</html>
