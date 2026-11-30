@@ -61,6 +61,58 @@
       box-shadow: 0 1px 0 #1E293B;
     }
 
+    /* 聽形狀模式：左側無形狀外框的純喇叭與國字區 */
+    #listen-prompt-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 4px 0;
+    }
+
+    .speaker-icon-btn {
+      background: transparent;
+      border: none;
+      padding: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease;
+      filter: drop-shadow(0 4px 0 rgba(30, 41, 59, 0.25));
+    }
+
+    .speaker-icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .speaker-icon-btn svg {
+      width: clamp(74px, 12vh, 106px);
+      height: clamp(74px, 12vh, 106px);
+      display: block;
+    }
+
+    .listen-shape-word {
+      font-size: clamp(2rem, 3.8vw, 2.75rem);
+      font-weight: 900;
+      color: #1E293B;
+      letter-spacing: 4px;
+      line-height: 1.15;
+      padding: 2px 10px 4px 14px;
+      border-bottom: 5px solid #F59E0B;
+      white-space: nowrap;
+    }
+
+    .listen-tap-caption {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #92400E;
+    }
+
     /* 頂部標題列 */
     #top-header {
       flex: 0 0 auto;
@@ -123,6 +175,7 @@
     .bg-shape-circle { background-color: #EF4444; }
     .bg-shape-square { background-color: #3B82F6; }
     .bg-shape-triangle { background-color: #10B981; }
+    .bg-shape-rectangle { background-color: #8B5CF6; }
 
     /* ==========================================================================
        3. 中央雙區互動主舞台（左側起點 ＋ 右側生活物品）
@@ -298,11 +351,11 @@
       border: 5px solid #1E293B;
       border-radius: 24px;
       box-shadow: 0 6px 0 #1E293B;
-      padding: 10px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       position: relative;
       cursor: pointer;
       transition: transform 0.16s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
@@ -370,10 +423,10 @@
     }
 
     .illustration-box svg.item-art {
-      width: 82%;
-      height: 82%;
-      max-width: 175px;
-      max-height: 175px;
+      width: 84%;
+      height: 84%;
+      max-width: 195px;
+      max-height: 195px;
       display: block;
     }
 
@@ -609,6 +662,43 @@
       color: #FFFFFF;
     }
 
+    /* 二選一 / 三選一自訂形狀複選按鈕 */
+    .shape-filter-btn {
+      border: 3.5px solid #1E293B;
+      border-radius: 14px;
+      padding: 8px 10px;
+      font-size: 1rem;
+      font-weight: 900;
+      background: #FFFFFF;
+      color: #64748B;
+      box-shadow: 0 3px 0 #1E293B;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      opacity: 0.68;
+      transition: all 0.12s ease;
+    }
+
+    .shape-filter-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #1E293B;
+    }
+
+    .shape-filter-btn.active {
+      background: #FEF3C7;
+      color: #1E293B;
+      opacity: 1;
+      border-color: #1E293B;
+    }
+
+    .shape-filter-check {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: #059669;
+    }
+
     /* 慶祝彩帶與星星粒子 */
     .confetti-piece {
       position: fixed;
@@ -632,6 +722,8 @@
       #main-arena { padding: 8px 12px; }
       #draggable-shape { width: 120px; height: 120px; }
       #drag-follower { width: 120px; height: 120px; }
+      .speaker-icon-btn svg { width: 64px; height: 64px; }
+      .listen-shape-word { font-size: 1.75rem; }
       #garage-footer { height: 112px; padding: 4px 12px 6px 12px; }
       .parked-vehicle-wrap svg { width: 52px; height: 36px; }
     }
@@ -647,9 +739,9 @@
     </div>
 
     <div id="instruction-banner">
-      <span>把</span>
+      <span id="banner-prefix">把</span>
       <span id="banner-shape-pill" class="shape-word-pill bg-shape-circle">圓形</span>
-      <span>推到一樣形狀的東西上！</span>
+      <span id="banner-suffix">推到一樣形狀的東西上！</span>
     </div>
 
     <div class="flex items-center gap-2">
@@ -667,25 +759,39 @@
 
   <!-- 2. 中央雙區互動主舞台 -->
   <main id="main-arena">
-    <!-- 左側起點區：超大純色高對比幾何圖形 -->
+    <!-- 左側起點區：超大純色高對比幾何圖形 或 聽音大喇叭 -->
     <section id="start-zone" aria-label="起點區">
-      <div class="zone-pill-title">起點</div>
+      <div id="start-zone-title" class="zone-pill-title">起點</div>
 
       <div id="start-shape-stage">
         <div id="draggable-shape" role="button" aria-label="可推拉的幾何圖形"></div>
         <div id="start-shape-label" class="start-shape-name bg-shape-circle">圓形</div>
       </div>
 
+      <div id="listen-prompt-stage">
+        <button type="button" class="speaker-icon-btn" onclick="replayPromptVoice()" aria-label="重聽形狀語音">
+          <svg viewBox="0 0 120 120" fill="none">
+            <!-- 喇叭主體（無任何圓形或方形外框） -->
+            <path d="M 22 44 H 42 L 68 22 V 98 L 42 76 H 22 Z" fill="#F59E0B" stroke="#1E293B" stroke-width="6" stroke-linejoin="round"/>
+            <!-- 聲波弧線 -->
+            <path d="M 80 44 Q 90 60 80 76" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/>
+            <path d="M 92 31 Q 108 60 92 89" stroke="#EF4444" stroke-width="6" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <div id="listen-shape-word" class="listen-shape-word">圓形</div>
+        <div class="listen-tap-caption">點喇叭重聽</div>
+      </div>
+
       <div id="start-sub-hint" class="start-sub-hint">推過去，或直接點右邊卡片！</div>
     </section>
 
     <!-- 中間方向箭頭 -->
-    <div class="center-arrow" aria-hidden="true">➔</div>
+    <div id="center-arrow-icon" class="center-arrow" aria-hidden="true">➔</div>
 
-    <!-- 右側目標區：生活物品大卡片 -->
-    <section id="target-zone" aria-label="生活物品區">
+    <!-- 右側目標區：生活物品或幾何形狀大卡片 -->
+    <section id="target-zone" aria-label="選項區">
       <div class="target-zone-header">
-        <div class="zone-pill-title">生活物品</div>
+        <div id="target-zone-title" class="zone-pill-title">生活物品</div>
         <div id="remaining-badge" class="text-sm sm:text-base font-black text-amber-800 bg-amber-100 border-2 border-amber-400 rounded-xl px-3 py-0.5">
           還要找 3 個
         </div>
@@ -728,9 +834,27 @@
         <button class="storybook-btn bg-slate-200 text-slate-800 px-3.5 py-1 text-base" onclick="closeSettingsModal()">✕ 關閉</button>
       </div>
 
-      <!-- 練習模式 -->
+      <!-- 1. 題目方式 -->
       <div class="flex flex-col gap-2">
-        <div class="font-black text-slate-800 text-lg">1. 練習模式</div>
+        <div class="font-black text-slate-800 text-lg">1. 題目方式</div>
+        <div class="grid grid-cols-2 gap-2.5" id="group-questionMode">
+          <button class="setting-option-btn selected" data-val="push_match" onclick="setTempSetting('questionMode', 'push_match')">👀 看形狀推推配對</button>
+          <button class="setting-option-btn" data-val="listen_select" onclick="setTempSetting('questionMode', 'listen_select')">👂 聽形狀直接選</button>
+        </div>
+      </div>
+
+      <!-- 2. 選項圖案 -->
+      <div class="flex flex-col gap-2">
+        <div class="font-black text-slate-800 text-lg">2. 選項圖案</div>
+        <div class="grid grid-cols-2 gap-2.5" id="group-cardContent">
+          <button class="setting-option-btn selected" data-val="life_object" onclick="setTempSetting('cardContent', 'life_object')">🚗 生活化物品</button>
+          <button class="setting-option-btn" data-val="pure_shape" onclick="setTempSetting('cardContent', 'pure_shape')">🔺 一般幾何形狀</button>
+        </div>
+      </div>
+
+      <!-- 3. 練習模式 -->
+      <div class="flex flex-col gap-2">
+        <div class="font-black text-slate-800 text-lg">3. 出題組合</div>
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" id="group-practiceMode">
           <button class="setting-option-btn selected flex items-center justify-center gap-2" data-val="single_circle" onclick="setTempSetting('practiceMode', 'single_circle')">
             <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#EF4444" stroke="#1E293B" stroke-width="2.5"/></svg>
@@ -744,14 +868,77 @@
             <svg width="20" height="20" viewBox="0 0 24 24"><polygon points="12,2 22,21 2,21" fill="#10B981" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="miter"/></svg>
             <span>專練：三角形</span>
           </button>
+          <button class="setting-option-btn flex items-center justify-center gap-2" data-val="single_rectangle" onclick="setTempSetting('practiceMode', 'single_rectangle')">
+            <svg width="24" height="16" viewBox="0 0 28 18"><rect x="2" y="2" width="24" height="14" rx="0" ry="0" fill="#8B5CF6" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="miter"/></svg>
+            <span>專練：長方形</span>
+          </button>
           <button class="setting-option-btn" data-val="match_2" onclick="setTempSetting('practiceMode', 'match_2')">二選一配對</button>
           <button class="setting-option-btn" data-val="match_3" onclick="setTempSetting('practiceMode', 'match_3')">三選一綜合</button>
         </div>
+
+        <!-- 二選一 / 三選一專屬：自訂題目形狀與選項形狀（可複選） -->
+        <div id="mixed-shape-filters" class="hidden mt-1 bg-amber-50 border-4 border-amber-400 rounded-2xl p-3 flex flex-col gap-3">
+          <div class="flex flex-col gap-1.5">
+            <div class="font-black text-slate-800 text-base">🎯 題目要問哪些形狀（可複選）：</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="group-targetShapes">
+              <button type="button" class="shape-filter-btn active" data-shape="circle" onclick="toggleShapeFilter('targetShapes', 'circle')">
+                <svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#EF4444" stroke="#1E293B" stroke-width="2.5"/></svg>
+                <span>圓形</span>
+                <span class="shape-filter-check">✓</span>
+              </button>
+              <button type="button" class="shape-filter-btn active" data-shape="square" onclick="toggleShapeFilter('targetShapes', 'square')">
+                <svg width="18" height="18" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="0" ry="0" fill="#3B82F6" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="miter"/></svg>
+                <span>正方形</span>
+                <span class="shape-filter-check">✓</span>
+              </button>
+              <button type="button" class="shape-filter-btn active" data-shape="triangle" onclick="toggleShapeFilter('targetShapes', 'triangle')">
+                <svg width="18" height="18" viewBox="0 0 24 24"><polygon points="12,2 22,21 2,21" fill="#10B981" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="miter"/></svg>
+                <span>三角形</span>
+                <span class="shape-filter-check">✓</span>
+              </button>
+              <button type="button" class="shape-filter-btn active" data-shape="rectangle" onclick="toggleShapeFilter('targetShapes', 'rectangle')">
+                <svg width="22" height="15" viewBox="0 0 28 18"><rect x="2" y="2" width="24" height="14" rx="0" ry="0" fill="#8B5CF6" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="miter"/></svg>
+                <span>長方形</span>
+                <span class="shape-filter-check">✓</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <div class="font-black text-slate-800 text-base">🃏 選項可以出現哪些形狀（可複選）：</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="group-optionShapes">
+              <button type="button" class="shape-filter-btn active" data-shape="circle" onclick="toggleShapeFilter('optionShapes', 'circle')">
+                <svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#EF4444" stroke="#1E293B" stroke-width="2.5"/></svg>
+                <span>圓形</span>
+                <span class="shape-filter-check">✓</span>
+              </button>
+              <button type="button" class="shape-filter-btn active" data-shape="square" onclick="toggleShapeFilter('optionShapes', 'square')">
+                <svg width="18" height="18" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="0" ry="0" fill="#3B82F6" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="miter"/></svg>
+                <span>正方形</span>
+                <span class="shape-filter-check">✓</span>
+              </button>
+              <button type="button" class="shape-filter-btn active" data-shape="triangle" onclick="toggleShapeFilter('optionShapes', 'triangle')">
+                <svg width="18" height="18" viewBox="0 0 24 24"><polygon points="12,2 22,21 2,21" fill="#10B981" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="miter"/></svg>
+                <span>三角形</span>
+                <span class="shape-filter-check">✓</span>
+              </button>
+              <button type="button" class="shape-filter-btn active" data-shape="rectangle" onclick="toggleShapeFilter('optionShapes', 'rectangle')">
+                <svg width="22" height="15" viewBox="0 0 28 18"><rect x="2" y="2" width="24" height="14" rx="0" ry="0" fill="#8B5CF6" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="miter"/></svg>
+                <span>長方形</span>
+                <span class="shape-filter-check">✓</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="mixed-filter-hint" class="text-sm font-bold text-amber-900">
+            💡 可只勾選這學期已教過的形狀，未教的形狀不會出現。
+          </div>
+        </div>
       </div>
 
-      <!-- 車庫目標車車數量 -->
+      <!-- 4. 車庫目標車車數量 -->
       <div class="flex flex-col gap-2">
-        <div class="font-black text-slate-800 text-lg">2. 車車大車庫目標</div>
+        <div class="font-black text-slate-800 text-lg">4. 車車大車庫目標</div>
         <div class="grid grid-cols-4 gap-2.5" id="group-garageGoal">
           <button class="setting-option-btn selected" data-val="3" onclick="setTempSetting('garageGoal', 3)">3 輛</button>
           <button class="setting-option-btn" data-val="4" onclick="setTempSetting('garageGoal', 4)">4 輛</button>
@@ -760,10 +947,10 @@
         </div>
       </div>
 
-      <!-- 語音朗讀與音效獨立開關 -->
+      <!-- 5 & 6. 語音朗讀與音效獨立開關 -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div class="flex flex-col gap-2">
-          <div class="font-black text-slate-800 text-lg">3. 語音朗讀</div>
+          <div class="font-black text-slate-800 text-lg">5. 語音朗讀</div>
           <div class="grid grid-cols-2 gap-2" id="group-voiceOn">
             <button class="setting-option-btn selected" data-val="true" onclick="setTempSetting('voiceOn', true)">開啟</button>
             <button class="setting-option-btn" data-val="false" onclick="setTempSetting('voiceOn', false)">關閉</button>
@@ -771,7 +958,7 @@
         </div>
 
         <div class="flex flex-col gap-2">
-          <div class="font-black text-slate-800 text-lg">4. 音效</div>
+          <div class="font-black text-slate-800 text-lg">6. 音效</div>
           <div class="grid grid-cols-2 gap-2" id="group-sfxOn">
             <button class="setting-option-btn selected" data-val="true" onclick="setTempSetting('sfxOn', true)">開啟</button>
             <button class="setting-option-btn" data-val="false" onclick="setTempSetting('sfxOn', false)">關閉</button>
@@ -954,11 +1141,18 @@
         cue: '尖尖的',
         badgeClass: 'bg-shape-triangle',
         color: '#10B981'
+      },
+      rectangle: {
+        key: 'rectangle',
+        name: '長方形',
+        cue: '長長方方的',
+        badgeClass: 'bg-shape-rectangle',
+        color: '#8B5CF6'
       }
     };
 
     /**
-     * 繪製左側起點的超大純色幾何圖形（正方形採用尖銳 90 度直角，完全無圓角）
+     * 繪製左側起點的超大純色幾何圖形（正方形與長方形皆採用尖銳 90 度直角，完全無圓角）
      */
     function buildSolidShapeSVG(shapeKey) {
       if (shapeKey === 'circle') {
@@ -975,6 +1169,13 @@
           </svg>
         `;
       }
+      if (shapeKey === 'rectangle') {
+        return `
+          <svg viewBox="0 0 160 160" width="100%" height="100%">
+            <rect x="10" y="42" width="140" height="76" rx="0" ry="0" fill="#8B5CF6" stroke="#1E293B" stroke-width="6" stroke-linejoin="miter"/>
+          </svg>
+        `;
+      }
       return `
         <svg viewBox="0 0 160 160" width="100%" height="100%">
           <polygon points="80,16 146,136 14,136" fill="#10B981" stroke="#1E293B" stroke-width="6" stroke-linejoin="miter"/>
@@ -983,7 +1184,7 @@
     }
 
     /**
-     * 繪製配對成功時疊加在生活物品上的發光虛線幾何透視框（正方形為銳利 90 度直角）
+     * 繪製配對成功時疊加在生活物品上的發光虛線幾何透視框（正方形與長方形皆為銳利 90 度直角）
      */
     function buildDashedOutlineSVG(shapeKey) {
       const color = SHAPES[shapeKey].color;
@@ -1003,6 +1204,14 @@
           </svg>
         `;
       }
+      if (shapeKey === 'rectangle') {
+        return `
+          <svg viewBox="0 0 160 160">
+            <rect x="8" y="40" width="144" height="80" rx="0" ry="0" fill="none" stroke="#FACC15" stroke-width="14" stroke-linejoin="miter" opacity="0.55"/>
+            <rect x="8" y="40" width="144" height="80" rx="0" ry="0" fill="none" stroke="${color}" stroke-width="7" stroke-dasharray="16 10" stroke-linecap="butt" stroke-linejoin="miter"/>
+          </svg>
+        `;
+      }
       return `
         <svg viewBox="0 0 160 160">
           <polygon points="80,14 148,138 12,138" fill="none" stroke="#FACC15" stroke-width="14" stroke-linejoin="miter" opacity="0.55"/>
@@ -1012,7 +1221,7 @@
     }
 
     /**
-     * 18 款日式繪本風格生活物品（圓形 6 款、尖銳直角正方形 6 款、三角形 6 款）
+     * 24 款日式繪本風格生活物品（圓形 6 款、尖銳直角正方形 6 款、三角形 6 款、尖銳直角長方形 6 款）
      */
     const OBJECT_CATALOG = [
       // --- 圓形物品（6 款） ---
@@ -1290,6 +1499,141 @@
             <rect x="74" y="62" width="12" height="34" rx="6" fill="#1E293B"/>
             <circle cx="80" cy="108" r="7" fill="#1E293B"/>
           </svg>`
+      },
+
+      // --- 長方形物品（6 款：外框皆為明確尖銳的 90 度直角長方形） ---
+      {
+        id: 'blackboard',
+        shape: 'rectangle',
+        name: '黑板',
+        svg: `
+          <svg class="item-art" viewBox="0 0 160 160">
+            <rect x="12" y="42" width="136" height="76" rx="0" ry="0" fill="#B45309" stroke="#1E293B" stroke-width="6" stroke-linejoin="miter"/>
+            <rect x="21" y="51" width="118" height="58" rx="0" ry="0" fill="#15803D" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="miter"/>
+            <line x1="34" y1="68" x2="88" y2="68" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.85"/>
+            <line x1="34" y1="82" x2="68" y2="82" stroke="#FEF08A" stroke-width="4" stroke-linecap="round" opacity="0.85"/>
+            <rect x="96" y="101" width="22" height="8" rx="0" ry="0" fill="#F97316" stroke="#1E293B" stroke-width="2.5"/>
+            <rect x="74" y="103" width="14" height="6" rx="0" ry="0" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+          </svg>`
+      },
+      {
+        id: 'envelope',
+        shape: 'rectangle',
+        name: '信封',
+        svg: `
+          <svg class="item-art" viewBox="0 0 160 160">
+            <rect x="12" y="42" width="136" height="76" rx="0" ry="0" fill="#FEF3C7" stroke="#1E293B" stroke-width="6" stroke-linejoin="miter"/>
+            <polyline points="12,118 62,80" fill="none" stroke="#1E293B" stroke-width="4"/>
+            <polyline points="148,118 98,80" fill="none" stroke="#1E293B" stroke-width="4"/>
+            <polygon points="12,42 80,88 148,42" fill="#FDE68A" stroke="#1E293B" stroke-width="5" stroke-linejoin="miter"/>
+            <circle cx="80" cy="86" r="10" fill="#EF4444" stroke="#1E293B" stroke-width="3"/>
+          </svg>`
+      },
+      {
+        id: 'tv',
+        shape: 'rectangle',
+        name: '電視',
+        svg: `
+          <svg class="item-art" viewBox="0 0 160 160">
+            <line x1="62" y1="22" x2="76" y2="42" stroke="#1E293B" stroke-width="5" stroke-linecap="round"/>
+            <line x1="98" y1="22" x2="84" y2="42" stroke="#1E293B" stroke-width="5" stroke-linecap="round"/>
+            <rect x="12" y="42" width="136" height="76" rx="0" ry="0" fill="#475569" stroke="#1E293B" stroke-width="6" stroke-linejoin="miter"/>
+            <rect x="21" y="51" width="98" height="58" rx="0" ry="0" fill="#38BDF8" stroke="#1E293B" stroke-width="4" stroke-linejoin="miter"/>
+            <line x1="30" y1="60" x2="48" y2="76" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+            <circle cx="133" cy="64" r="6" fill="#FACC15" stroke="#1E293B" stroke-width="2.5"/>
+            <circle cx="133" cy="84" r="6" fill="#EF4444" stroke="#1E293B" stroke-width="2.5"/>
+            <line x1="127" y1="100" x2="139" y2="100" stroke="#CBD5E1" stroke-width="3"/>
+          </svg>`
+      },
+      {
+        id: 'chocolate',
+        shape: 'rectangle',
+        name: '巧克力',
+        svg: `
+          <svg class="item-art" viewBox="0 0 160 160">
+            <rect x="12" y="42" width="136" height="76" rx="0" ry="0" fill="#78350F" stroke="#1E293B" stroke-width="6" stroke-linejoin="miter"/>
+            <rect x="20" y="50" width="28" height="26" rx="0" ry="0" fill="#92400E" stroke="#451A03" stroke-width="3"/>
+            <rect x="52" y="50" width="28" height="26" rx="0" ry="0" fill="#92400E" stroke="#451A03" stroke-width="3"/>
+            <rect x="84" y="50" width="28" height="26" rx="0" ry="0" fill="#92400E" stroke="#451A03" stroke-width="3"/>
+            <rect x="20" y="82" width="28" height="26" rx="0" ry="0" fill="#92400E" stroke="#451A03" stroke-width="3"/>
+            <rect x="52" y="82" width="28" height="26" rx="0" ry="0" fill="#92400E" stroke="#451A03" stroke-width="3"/>
+            <rect x="84" y="82" width="28" height="26" rx="0" ry="0" fill="#92400E" stroke="#451A03" stroke-width="3"/>
+            <rect x="114" y="42" width="34" height="76" rx="0" ry="0" fill="#EF4444" stroke="#1E293B" stroke-width="5" stroke-linejoin="miter"/>
+            <rect x="114" y="42" width="8" height="76" rx="0" ry="0" fill="#FACC15" stroke="#1E293B" stroke-width="3"/>
+          </svg>`
+      },
+      {
+        id: 'tissue_box',
+        shape: 'rectangle',
+        name: '面紙盒',
+        svg: `
+          <svg class="item-art" viewBox="0 0 160 160">
+            <path d="M 56 42 Q 52 20 74 22 Q 86 24 92 16 Q 104 24 102 42 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+            <rect x="12" y="42" width="136" height="76" rx="0" ry="0" fill="#60A5FA" stroke="#1E293B" stroke-width="6" stroke-linejoin="miter"/>
+            <rect x="12" y="68" width="136" height="22" rx="0" ry="0" fill="#DBEAFE" stroke="#1E293B" stroke-width="3.5"/>
+            <circle cx="42" cy="79" r="5" fill="#FACC15"/>
+            <circle cx="80" cy="79" r="5" fill="#F472B6"/>
+            <circle cx="118" cy="79" r="5" fill="#FACC15"/>
+          </svg>`
+      },
+      {
+        id: 'pencil_case',
+        shape: 'rectangle',
+        name: '鉛筆盒',
+        svg: `
+          <svg class="item-art" viewBox="0 0 160 160">
+            <rect x="12" y="42" width="136" height="76" rx="0" ry="0" fill="#FB923C" stroke="#1E293B" stroke-width="6" stroke-linejoin="miter"/>
+            <line x1="12" y1="62" x2="148" y2="62" stroke="#1E293B" stroke-width="5"/>
+            <line x1="12" y1="62" x2="148" y2="62" stroke="#FACC15" stroke-width="3" stroke-dasharray="6 4"/>
+            <rect x="114" y="56" width="16" height="12" rx="0" ry="0" fill="#E2E8F0" stroke="#1E293B" stroke-width="3"/>
+            <rect x="26" y="76" width="108" height="26" rx="0" ry="0" fill="#FED7AA" stroke="#1E293B" stroke-width="3"/>
+          </svg>`
+      }
+    ];
+
+    /**
+     * 一般幾何形狀選項庫（純粹圓形、尖銳 90 度直角正方形、三角形、尖銳 90 度直角長方形）
+     */
+    const PURE_SHAPE_CATALOG = [
+      {
+        id: 'pure_circle',
+        shape: 'circle',
+        name: '圓形',
+        isPureShape: true,
+        svg: `
+          <svg class="item-art" viewBox="0 0 160 160">
+            <circle cx="80" cy="80" r="66" fill="#EF4444" stroke="#1E293B" stroke-width="6"/>
+          </svg>`
+      },
+      {
+        id: 'pure_square',
+        shape: 'square',
+        name: '正方形',
+        isPureShape: true,
+        svg: `
+          <svg class="item-art" viewBox="0 0 160 160">
+            <rect x="18" y="18" width="124" height="124" rx="0" ry="0" fill="#3B82F6" stroke="#1E293B" stroke-width="6" stroke-linejoin="miter"/>
+          </svg>`
+      },
+      {
+        id: 'pure_triangle',
+        shape: 'triangle',
+        name: '三角形',
+        isPureShape: true,
+        svg: `
+          <svg class="item-art" viewBox="0 0 160 160">
+            <polygon points="80,16 144,134 16,134" fill="#10B981" stroke="#1E293B" stroke-width="6" stroke-linejoin="miter"/>
+          </svg>`
+      },
+      {
+        id: 'pure_rectangle',
+        shape: 'rectangle',
+        name: '長方形',
+        isPureShape: true,
+        svg: `
+          <svg class="item-art" viewBox="0 0 160 160">
+            <rect x="10" y="42" width="140" height="76" rx="0" ry="0" fill="#8B5CF6" stroke="#1E293B" stroke-width="6" stroke-linejoin="miter"/>
+          </svg>`
       }
     ];
 
@@ -1420,13 +1764,21 @@
        四、遊戲狀態與老師設定參數
        ========================================================================== */
     const config = {
-      practiceMode: 'single_circle', // 'single_circle' (預設) | 'single_square' | 'single_triangle' | 'match_2' | 'match_3'
+      questionMode: 'push_match',    // 'push_match' (看形狀推推配對) | 'listen_select' (聽形狀直接選)
+      cardContent: 'life_object',    // 'life_object' (生活化物品) | 'pure_shape' (一般幾何形狀)
+      practiceMode: 'single_circle', // 'single_circle' (預設) | 'single_square' | 'single_triangle' | 'single_rectangle' | 'match_2' | 'match_3'
+      targetShapes: ['circle', 'square', 'triangle', 'rectangle'], // 二/三選一可出題目形狀
+      optionShapes: ['circle', 'square', 'triangle', 'rectangle'], // 二/三選一可出現選項形狀
       garageGoal: 3,                 // 3 (預設) | 4 | 5 | 6
       voiceOn: true,                 // 語音朗讀開關
       sfxOn: true                    // 音效開關
     };
 
-    let tempConfig = { ...config };
+    let tempConfig = {
+      ...config,
+      targetShapes: [...config.targetShapes],
+      optionShapes: [...config.optionShapes]
+    };
     let currentShapeKey = 'circle';
     let lastMixedShape = null;
     let currentCards = [];           // [{ obj, matched }]
@@ -1456,6 +1808,12 @@
 
     function getInstructionSpeech() {
       const shapeName = SHAPES[currentShapeKey].name;
+      if (config.questionMode === 'listen_select') {
+        return `請選出${shapeName}！`;
+      }
+      if (config.cardContent === 'pure_shape') {
+        return `把${shapeName}推到一樣的${shapeName}上！`;
+      }
       return `把${shapeName}推到一樣形狀的東西上！`;
     }
 
@@ -1474,15 +1832,50 @@
       bannerPill.textContent = shapeInfo.name;
       bannerPill.className = `shape-word-pill ${shapeInfo.badgeClass}`;
 
+      const prefixEl = document.getElementById('banner-prefix');
+      const suffixEl = document.getElementById('banner-suffix');
+      if (config.questionMode === 'listen_select') {
+        prefixEl.textContent = '聽聲音，選出';
+        suffixEl.textContent = '！';
+      } else {
+        prefixEl.textContent = '把';
+        suffixEl.textContent = config.cardContent === 'pure_shape' ? '推到一樣的形狀上！' : '推到一樣形狀的東西上！';
+      }
+
+      document.getElementById('target-zone-title').textContent =
+        config.cardContent === 'pure_shape' ? '幾何形狀' : '生活物品';
+
       const remainingTargets = currentCards.filter(c => c.obj.shape === currentShapeKey && !c.matched).length;
       const remainingBadge = document.getElementById('remaining-badge');
       remainingBadge.textContent = remainingTargets > 0 ? `還要找 ${remainingTargets} 個` : '全部找到了！';
     }
 
     /**
-     * 更新左側起點的超大純色幾何圖形
+     * 更新左側起點的超大純色幾何圖形（或聽音模式的喇叭按鈕）
      */
     function renderStartZoneShape(withPopAnimation = true) {
+      const shapeStageEl = document.getElementById('start-shape-stage');
+      const listenStageEl = document.getElementById('listen-prompt-stage');
+      const startTitleEl = document.getElementById('start-zone-title');
+      const subHintEl = document.getElementById('start-sub-hint');
+      const arrowEl = document.getElementById('center-arrow-icon');
+
+      if (config.questionMode === 'listen_select') {
+        shapeStageEl.style.display = 'none';
+        listenStageEl.style.display = 'flex';
+        startTitleEl.textContent = '聽聲音';
+        document.getElementById('listen-shape-word').textContent = SHAPES[currentShapeKey].name;
+        subHintEl.textContent = '聽完語音，直接點右邊卡片！';
+        arrowEl.textContent = '👂';
+        return;
+      }
+
+      listenStageEl.style.display = 'none';
+      shapeStageEl.style.display = 'flex';
+      startTitleEl.textContent = '起點';
+      subHintEl.textContent = '推過去，或直接點右邊卡片！';
+      arrowEl.textContent = '➔';
+
       const shapeEl = document.getElementById('draggable-shape');
       const labelEl = document.getElementById('start-shape-label');
       const shapeInfo = SHAPES[currentShapeKey];
@@ -1509,6 +1902,15 @@
     }
 
     /**
+     * 依據目前選擇的圖案庫（生活化物品 或 一般幾何形狀）取得指定形狀的隨機項目
+     */
+    function pickRandomCardItem(shapeKey) {
+      const sourcePool = config.cardContent === 'pure_shape' ? PURE_SHAPE_CATALOG : OBJECT_CATALOG;
+      const filtered = shuffleList(sourcePool.filter(item => item.shape === shapeKey));
+      return filtered[0];
+    }
+
+    /**
      * 建立新回合題目
      */
     function initRound(shouldSpeak = true) {
@@ -1517,28 +1919,52 @@
       isAnimating = false;
       wrongCountThisRound = 0;
 
-      const allShapeKeys = ['circle', 'square', 'triangle'];
+      const allShapeKeys = ['circle', 'square', 'triangle', 'rectangle'];
+      const sourcePool = config.cardContent === 'pure_shape' ? PURE_SHAPE_CATALOG : OBJECT_CATALOG;
 
       if (config.practiceMode.startsWith('single_')) {
-        // 單一形狀專練模式：右側放 3 個同形狀生活物品，全部配對成功過關
         currentShapeKey = config.practiceMode.replace('single_', '');
-        const matchingPool = shuffleList(OBJECT_CATALOG.filter(item => item.shape === currentShapeKey));
-        currentCards = matchingPool.slice(0, 3).map(obj => ({ obj, matched: false }));
+
+        if (config.questionMode === 'listen_select') {
+          // 聽形狀直接選模式：自動出「目標形狀 vs. 1 個干擾形狀」二選一，讓孩子聽音辨別
+          const targetObj = pickRandomCardItem(currentShapeKey);
+          const distractorShape = shuffleList(allShapeKeys.filter(k => k !== currentShapeKey))[0];
+          const distractorObj = pickRandomCardItem(distractorShape);
+          currentCards = shuffleList([targetObj, distractorObj]).map(obj => ({ obj, matched: false }));
+        } else {
+          // 看形狀推推配對模式：右側放 3 個同形狀卡片，全部推完過關
+          const matchingPool = shuffleList(sourcePool.filter(item => item.shape === currentShapeKey));
+          const picked = [];
+          for (let i = 0; i < 3; i++) {
+            picked.push(matchingPool[i % matchingPool.length]);
+          }
+          currentCards = picked.map(obj => ({ obj, matched: false }));
+        }
       } else {
-        // 二選一 或 三選一綜合配對模式
-        const candidates = allShapeKeys.filter(k => k !== lastMixedShape);
+        // 二選一 或 三選一綜合配對模式（依據老師勾選的題目形狀與選項形狀出題）
+        const validTargets = config.targetShapes.length > 0 ? config.targetShapes : allShapeKeys;
+        const candidates = validTargets.length > 1
+          ? validTargets.filter(k => k !== lastMixedShape)
+          : validTargets;
         currentShapeKey = candidates[Math.floor(Math.random() * candidates.length)];
         lastMixedShape = currentShapeKey;
 
-        const targetObj = shuffleList(OBJECT_CATALOG.filter(item => item.shape === currentShapeKey))[0];
-        const distractorShapes = shuffleList(allShapeKeys.filter(k => k !== currentShapeKey));
+        const targetObj = pickRandomCardItem(currentShapeKey);
         const distractorTotal = config.practiceMode === 'match_3' ? 2 : 1;
+
+        let allowedDistractorShapes = config.optionShapes.filter(k => k !== currentShapeKey);
+        if (allowedDistractorShapes.length < distractorTotal) {
+          const fallbackShapes = allShapeKeys.filter(
+            k => k !== currentShapeKey && !allowedDistractorShapes.includes(k)
+          );
+          allowedDistractorShapes = [...allowedDistractorShapes, ...fallbackShapes];
+        }
+        const distractorShapes = shuffleList(allowedDistractorShapes);
 
         const chosenObjects = [targetObj];
         for (let i = 0; i < distractorTotal; i++) {
           const dShape = distractorShapes[i % distractorShapes.length];
-          const dObj = shuffleList(OBJECT_CATALOG.filter(item => item.shape === dShape))[0];
-          chosenObjects.push(dObj);
+          chosenObjects.push(pickRandomCardItem(dShape));
         }
 
         currentCards = shuffleList(chosenObjects).map(obj => ({ obj, matched: false }));
@@ -1576,7 +2002,6 @@
               ${buildDashedOutlineSVG(entry.obj.shape)}
             </div>
           </div>
-          <div class="object-name-tag">${entry.obj.name}</div>
         `;
 
         // 支援直接點擊右側卡片（防手抖雙軌互動）
@@ -1609,6 +2034,12 @@
 
       isAnimating = true;
       playPopSound();
+
+      // 聽形狀直接選模式：不需要從左側飛出形狀，直接判定點擊結果
+      if (config.questionMode === 'listen_select') {
+        evaluateMatch(cardIdx);
+        return;
+      }
 
       const startEl = document.getElementById('draggable-shape');
       const cardEl = document.getElementById(`target-card-${cardIdx}`);
@@ -1773,13 +2204,17 @@
         playMatchSuccessSound();
         updateTopUI();
 
+        const praiseText = entry.obj.isPureShape
+          ? `好棒！${shapeInfo.cue}${shapeInfo.name}，答對了！`
+          : `好棒！${shapeInfo.cue}${entry.obj.name}，是${shapeInfo.name}的！`;
+
         const remainingTargets = currentCards.filter(c => c.obj.shape === currentShapeKey && !c.matched).length;
 
         if (remainingTargets > 0) {
           // 還有其他同形狀物品待配對：起點形狀平滑重新出現
           renderStartZoneShape(true);
           isAnimating = false;
-          speakZhTW(`好棒！${shapeInfo.cue}${entry.obj.name}，是${shapeInfo.name}的！`, null);
+          speakZhTW(praiseText, null);
         } else {
           // 本關所有目標形狀皆配對完成 -> 獎勵一台車車停入底部車庫！
           isRoundFinished = true;
@@ -1793,7 +2228,7 @@
             playVehicleRewardSound();
           }, 260);
 
-          const roundPraise = `好棒！${shapeInfo.cue}${entry.obj.name}，是${shapeInfo.name}的！收集到一台${rewardCar.name}！`;
+          const roundPraise = `${praiseText}收集到一台${rewardCar.name}！`;
 
           if (collectedVehicles.length >= config.garageGoal) {
             speakZhTW(roundPraise, () => {
@@ -1822,7 +2257,10 @@
           }
         });
 
-        speakZhTW(`再試試看，找找看${shapeInfo.name}的東西！`, null);
+        const retryText = config.cardContent === 'pure_shape'
+          ? `再試試看，找出${shapeInfo.name}！`
+          : `再試試看，找找看${shapeInfo.name}的東西！`;
+        speakZhTW(retryText, null);
         setTimeout(() => {
           isAnimating = false;
         }, 420);
@@ -1899,7 +2337,11 @@
     function openSettingsModal() {
       clearSpeechTimers();
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      tempConfig = { ...config };
+      tempConfig = {
+        ...config,
+        targetShapes: [...config.targetShapes],
+        optionShapes: [...config.optionShapes]
+      };
       refreshSettingsButtons();
       document.getElementById('settings-modal').style.display = 'flex';
     }
@@ -1910,13 +2352,73 @@
 
     function setTempSetting(key, val) {
       tempConfig[key] = val;
+      if (key === 'practiceMode' && (val === 'match_2' || val === 'match_3')) {
+        const minNeeded = val === 'match_3' ? 3 : 2;
+        const allKeys = ['circle', 'square', 'triangle', 'rectangle'];
+        for (const k of allKeys) {
+          if (tempConfig.optionShapes.length >= minNeeded) break;
+          if (!tempConfig.optionShapes.includes(k)) {
+            tempConfig.optionShapes.push(k);
+          }
+        }
+      }
+      refreshSettingsButtons();
+    }
+
+    function toggleShapeFilter(listKey, shapeKey) {
+      const hintEl = document.getElementById('mixed-filter-hint');
+      const currentList = tempConfig[listKey];
+      const minOptionNeeded = tempConfig.practiceMode === 'match_3' ? 3 : 2;
+
+      if (currentList.includes(shapeKey)) {
+        if (currentList.length <= 1) {
+          hintEl.textContent = '⚠️ 至少需要保留 1 種形狀喔！';
+          return;
+        }
+        if (listKey === 'optionShapes' && currentList.length <= minOptionNeeded) {
+          hintEl.textContent = `⚠️ ${tempConfig.practiceMode === 'match_3' ? '三選一' : '二選一'}至少需要保留 ${minOptionNeeded} 種選項形狀！`;
+          return;
+        }
+        tempConfig[listKey] = currentList.filter(k => k !== shapeKey);
+      } else {
+        tempConfig[listKey] = [...currentList, shapeKey];
+        // 若勾選為題目形狀，自動確保該形狀也能出現在選項中
+        if (listKey === 'targetShapes' && !tempConfig.optionShapes.includes(shapeKey)) {
+          tempConfig.optionShapes = [...tempConfig.optionShapes, shapeKey];
+        }
+      }
+
+      hintEl.textContent = '💡 可只勾選這學期已教過的形狀，未教的形狀不會出現。';
       refreshSettingsButtons();
     }
 
     function refreshSettingsButtons() {
+      document.querySelectorAll('#group-questionMode .setting-option-btn').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.val === tempConfig.questionMode);
+      });
+      document.querySelectorAll('#group-cardContent .setting-option-btn').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.val === tempConfig.cardContent);
+      });
       document.querySelectorAll('#group-practiceMode .setting-option-btn').forEach(btn => {
         btn.classList.toggle('selected', btn.dataset.val === tempConfig.practiceMode);
       });
+
+      const isMixedMode = tempConfig.practiceMode === 'match_2' || tempConfig.practiceMode === 'match_3';
+      const filterPanel = document.getElementById('mixed-shape-filters');
+      filterPanel.classList.toggle('hidden', !isMixedMode);
+
+      document.querySelectorAll('#group-targetShapes .shape-filter-btn').forEach(btn => {
+        const active = tempConfig.targetShapes.includes(btn.dataset.shape);
+        btn.classList.toggle('active', active);
+        btn.querySelector('.shape-filter-check').style.visibility = active ? 'visible' : 'hidden';
+      });
+
+      document.querySelectorAll('#group-optionShapes .shape-filter-btn').forEach(btn => {
+        const active = tempConfig.optionShapes.includes(btn.dataset.shape);
+        btn.classList.toggle('active', active);
+        btn.querySelector('.shape-filter-check').style.visibility = active ? 'visible' : 'hidden';
+      });
+
       document.querySelectorAll('#group-garageGoal .setting-option-btn').forEach(btn => {
         btn.classList.toggle('selected', Number(btn.dataset.val) === tempConfig.garageGoal);
       });
@@ -1936,7 +2438,15 @@
     }
 
     function applyTeacherSettings() {
-      Object.assign(config, tempConfig);
+      config.questionMode = tempConfig.questionMode;
+      config.cardContent = tempConfig.cardContent;
+      config.practiceMode = tempConfig.practiceMode;
+      config.targetShapes = [...tempConfig.targetShapes];
+      config.optionShapes = [...tempConfig.optionShapes];
+      config.garageGoal = tempConfig.garageGoal;
+      config.voiceOn = tempConfig.voiceOn;
+      config.sfxOn = tempConfig.sfxOn;
+
       if (!config.voiceOn && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel();
       }
